@@ -3,9 +3,21 @@ version = "1.0.0"
 defaultTargets = ["FactorWindows", "SieveLimit", "Challenge", "Solution"]
 
 [[require]]
-name = "FormalPapers"
-git = "https://github.com/google-deepmind/formal-papers.git"
-rev = "73c76b4ba5589d4214cc55baeacc7d3984d29c86"
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "v4.36.0"
+
+# The imported PaperLib modules retain the upstream elaboration options.
+[[lean_lib]]
+name = "PaperLib"
+roots = []
+globs = ["PaperLib.+"]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3, pp.unicode.fun = true }
 
 [[lean_lib]]
 name = "FactorWindows"

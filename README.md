@@ -41,11 +41,11 @@ The full-range prediction appears in [Gillies](https://doi.org/10.2307/2003409) 
 
 [FactorWindows.lean](FactorWindows.lean) contains the two counterexamples, the logarithmic mass test and the sieve argument. [SieveLimit.lean](SieveLimit.lean) supplies the analytic estimates under Dirichlet GRH. It uses the uniform character bound in the [formalization of Lippmann and McGown](https://github.com/google-deepmind/formal-papers-2023/tree/757f8f1280e364a93317eb28f361555e720e9dca/arxiv/2311.17231) and the conditional von Koch theorem in [PaperLib](https://github.com/google-deepmind/formal-papers/tree/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib/NumberTheory/RiemannHypothesis). The [arithmetic programs](verification/README.md) check the numerical inequalities and all eight gap distributions.
 
-The two main proof files were converted to explicit Lean modules with public imports and exposed definitions. The Lake requirement uses the package name FormalPapers for the pinned PaperLib revision. All dependency revisions are preserved.
+[PaperLib](PaperLib) contains the 97 modules needed for the analytic estimates and their proofs. The files are unchanged from [Google DeepMind’s source](https://github.com/google-deepmind/formal-papers/tree/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib). Including these modules directly lets Lake build the required part of Tau Ceti without loading the full FormalPapers project.
 
 ## Reproducing the checks
 
-The [toolchain](lean-toolchain) selects Lean 4.36.0. The [manifest](lake-manifest.json) pins [Mathlib](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842) and [PaperLib](https://github.com/google-deepmind/formal-papers/tree/73c76b4ba5589d4214cc55baeacc7d3984d29c86) together with their dependencies. Use Git, Elan, Python 3.10 or later and 64-bit Linux with Bubblewrap.
+The [toolchain](lean-toolchain) selects Lean 4.36.0. The [manifest](lake-manifest.json) pins [Mathlib](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842) and [Tau Ceti](https://github.com/TauCetiProject/TauCeti/tree/d91980bdc255e6e50506be147ad9bcb88eb9fcc0) together with their dependencies. Use Git, Elan, Python 3.10 or later and 64-bit Linux with Bubblewrap.
 
 ```sh
 lake exe cache get
@@ -60,13 +60,13 @@ python3 verification/independent.py
 
 [CheckSubmission.lean](CheckSubmission.lean) prints the [compared statements and their axiom dependencies](Statements.txt). The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
-Comparator matched all selected statements locally. Lean, Con-Ron and NanoDa accepted the solution export. The local check used prebuilt exports with nested Bubblewrap sandboxing disabled. The [Palomar preflight](.github/workflows/preflight.yml) runs separately on GitHub Actions for the selected commit.
+In the [original package](https://github.com/ad-he-nx/mersenne-poisson-lean/tree/a23ace916c255ccb4aadf5941a20f989eddf9307), Comparator matched all eleven statements locally. Lean, Con-Ron and NanoDa accepted the solution export. That check used prebuilt exports with nested Bubblewrap sandboxing disabled. The [Palomar preflight](.github/workflows/preflight.yml) runs separately on GitHub Actions for the selected commit.
 
 ## Authorship and review
 
 AI tools assisted with research, programming, writing and formalization. GPT-6.2 Astra was the principal AI tool used in developing the proofs. OpenAI Codex (GPT-6) prepared the comparison, checked the theorem statements against the preprint and ran the local tests. The preprint has not undergone peer review.
 
-[Creative Commons Attribution 4.0 International](LICENSE) applies to the original material. The upstream files [Defs.lean](Papers/arxiv_2311_17231/Defs.lean) and [TheoremTwo.lean](Papers/arxiv_2311_17231/TheoremTwo.lean) retain their attribution notices and [Apache 2.0 license](Papers/arxiv_2311_17231/LICENSE). See the [dependency notices](THIRD-PARTY-NOTICES.txt).
+[Creative Commons Attribution 4.0 International](LICENSE) applies to the original material. The upstream files [Defs.lean](Papers/arxiv_2311_17231/Defs.lean) and [TheoremTwo.lean](Papers/arxiv_2311_17231/TheoremTwo.lean) retain their attribution notices and [Apache 2.0 license](Papers/arxiv_2311_17231/LICENSE). The [PaperLib modules](PaperLib) retain their [Apache 2.0 license](PaperLib/LICENSE). See the [dependency notices](THIRD-PARTY-NOTICES.txt).
 
 ## Versions
 

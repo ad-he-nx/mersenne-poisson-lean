@@ -66,7 +66,9 @@ sources:
       - Google DeepMind
     id: https://github.com/google-deepmind/formal-papers/tree/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib
     relationship: background
-    note: The conditional von Koch estimate, Dirichlet GRH and the cyclotomic implication.
+    note: The 97 modules in PaperLib/ are unmodified copies from this revision. They provide the
+      conditional von Koch estimate, Dirichlet GRH and the cyclotomic implication. The Apache 2.0
+      license is included in PaperLib/LICENSE.
   - type: paper
     title: Mersenne factor counts
     authors:
@@ -219,8 +221,8 @@ fidelity:
     E on Dedekind zeta functions. The general size, sharpness and relative-mean arguments in Section
     3 and the covering estimate in Section 6 are written proofs. The finite computations in Section
     7 have separate arithmetic checks. The two main proof files were converted to explicit Lean
-    modules with public imports and exposed definitions. The Lake requirement uses the package name
-    FormalPapers for the pinned PaperLib revision. All dependency revisions are preserved.
+    modules with public imports and exposed definitions. The required PaperLib sources are included
+    directly. The Lean, Mathlib and Tau Ceti revisions are unchanged.
 review:
   status: unchecked
   notes: The preprint has not undergone peer review. The README describes local proof checks.
