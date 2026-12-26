@@ -1,0 +1,11 @@
+The files Defs.lean and TheoremTwo.lean under Papers/arxiv_2311_17231/ are unmodified copies from Google DeepMind, formal-papers-2023.
+https://github.com/google-deepmind/formal-papers-2023/tree/757f8f1280e364a93317eb28f361555e720e9dca/arxiv/2311.17231
+
+They carry the original attribution to Meher Elijah Lippmann and Kevin J. McGown, The counting function for Elkies primes.
+https://doi.org/10.1016/j.jnt.2024.12.009
+The source paper is licensed under CC BY 4.0. The Lean files preserve the original notices. The upstream Apache 2.0 license is included in Papers/arxiv_2311_17231/LICENSE.
+
+PaperLib supplies the conditional von Koch theorem, the hypotheses on Dirichlet L-functions and Dedekind zeta functions, and the cyclotomic implication. The statement of Dirichlet GRH in the comparison expresses the critical-strip condition directly.
+https://github.com/google-deepmind/formal-papers/tree/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib
+
+The PaperLib, Tau Ceti and Mathlib dependencies retain their respective upstream licenses.

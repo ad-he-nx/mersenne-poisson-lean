@@ -1,0 +1,85 @@
+Gillies.two_blocks :
+  PrimeFactorWindows.Witness (PrimeFactorWindows.primeBlock 31 32 0) (PrimeFactorWindows.endpoint 11)
+      (PrimeFactorWindows.endpoint 15) (PrimeFactorWindows.rate 11 15) ∧
+    PrimeFactorWindows.Witness (PrimeFactorWindows.primeBlock 72 75 1) (PrimeFactorWindows.endpoint 25)
+      (PrimeFactorWindows.endpoint 36) (PrimeFactorWindows.rate 25 36)
+'Gillies.two_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gillies.first_distance {m : ℕ} (hm : 0 < m) {w : ℕ → ℝ}
+  (hw : PrimeFactorWindows.Weights (PrimeFactorWindows.primeBlock 31 32 0 m) w) :
+  1 / 300 <
+    PrimeFactorWindows.tv (PrimeFactorWindows.primeBlock 31 32 0 m) w
+      (PrimeFactorWindows.countAt (PrimeFactorWindows.endpoint 11 m) (PrimeFactorWindows.endpoint 15 m))
+      (PrimeFactorWindows.rate 11 15)
+'Gillies.first_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gillies.second_distance {m : ℕ} (hm : 0 < m) {w : ℕ → ℝ}
+  (hw : PrimeFactorWindows.Weights (PrimeFactorWindows.primeBlock 72 75 1 m) w) :
+  3 / 500 <
+    PrimeFactorWindows.tv (PrimeFactorWindows.primeBlock 72 75 1 m) w
+      (PrimeFactorWindows.countAt (PrimeFactorWindows.endpoint 25 m) (PrimeFactorWindows.endpoint 36 m))
+      (PrimeFactorWindows.rate 25 36)
+'Gillies.second_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gillies.six_errors {m : ℕ} (hm : 0 < m) {w : ℕ → ℝ}
+  (hw : PrimeFactorWindows.Weights (PrimeFactorWindows.primeBlock 72 75 1 m) w) :
+  (∀ (ε : ℝ), PrimeFactorWindows.SixErrorsWithin m w ε → (1 - 5 * Real.log (6 / 5)) / 162 ≤ ε) ∧
+    ¬PrimeFactorWindows.SixErrorsWithin m w (1 / 2000)
+'Gillies.six_errors' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gillies.first_no_weak_limit {μ : ℕ → MeasureTheory.ProbabilityMeasure ℕ}
+  (h :
+    ∀ᶠ (m : ℕ) in Filter.atTop,
+      ∃ w,
+        PrimeFactorWindows.Weights (PrimeFactorWindows.primeBlock 31 32 0 m) w ∧
+          ↑(μ m) =
+            PrimeFactorWindows.atomicMeasure (PrimeFactorWindows.primeBlock 31 32 0 m) w
+              (PrimeFactorWindows.countAt (PrimeFactorWindows.endpoint 11 m) (PrimeFactorWindows.endpoint 15 m))) :
+  ¬Filter.Tendsto μ Filter.atTop
+      (nhds (ProbabilityTheory.poissonMeasure (PrimeFactorWindows.rate 11 15)).toProbabilityMeasure)
+'Gillies.first_no_weak_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gillies.second_no_weak_limit {μ : ℕ → MeasureTheory.ProbabilityMeasure ℕ}
+  (h :
+    ∀ᶠ (m : ℕ) in Filter.atTop,
+      ∃ w,
+        PrimeFactorWindows.Weights (PrimeFactorWindows.primeBlock 72 75 1 m) w ∧
+          ↑(μ m) =
+            PrimeFactorWindows.atomicMeasure (PrimeFactorWindows.primeBlock 72 75 1 m) w
+              (PrimeFactorWindows.countAt (PrimeFactorWindows.endpoint 25 m) (PrimeFactorWindows.endpoint 36 m))) :
+  ¬Filter.Tendsto μ Filter.atTop
+      (nhds (ProbabilityTheory.poissonMeasure (PrimeFactorWindows.rate 25 36)).toProbabilityMeasure)
+'Gillies.second_no_weak_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gillies.mass_separation (h : PrimeFactorWindows.AbcExtension.RationalAbc) {β : ℝ} (hβ : 0 < β) (hh : β < 1 / 2) :
+  PrimeFactorWindows.Extensions.Separates β 0 (PrimeFactorWindows.Extensions.generalTest β)
+'Gillies.mass_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gillies.mass_at_two_fifths (h : PrimeFactorWindows.AbcExtension.RationalAbc) {t : ℝ} (ht : t < 1 / 2304) :
+  PrimeFactorWindows.Extensions.Separates (2 / 5) t PrimeFactorWindows.Extensions.numericalTest
+'Gillies.mass_at_two_fifths' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gillies.model_lower_bounds (p : ℕ → ℕ) (hp : Filter.Tendsto p Filter.atTop Filter.atTop) :
+  1 / 2304 ≤
+      Filter.liminf
+        (fun j =>
+          (PrimeFactorWindows.Extensions.expectations (PrimeFactorWindows.Extensions.comparison (p j) (2 / 5))
+              PrimeFactorWindows.Extensions.numericalTest).1)
+        Filter.atTop ∧
+    1 / 2304 ≤
+      Filter.liminf
+        (fun j =>
+          (PrimeFactorWindows.Extensions.expectations (PrimeFactorWindows.Extensions.comparison (p j) (2 / 5))
+              PrimeFactorWindows.Extensions.numericalTest).2)
+        Filter.atTop
+'Gillies.model_lower_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gillies.sieve_poisson_limit.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] (h : Gillies.DirichletGRH) (a b : ι → ℝ)
+  (ha : ∀ (i : ι), 0 ≤ a i) (hab : ∀ (i : ι), a i < b i)
+  (hd : Pairwise fun i k => Disjoint (Set.Ioc (a i) (b i)) (Set.Ioc (a k) (b k))) :
+  Filter.Tendsto
+    (fun x =>
+      (∑' (v : ι → ℕ),
+          |PrimeFactorWindows.Extensions.jointFrequency (PrimeFactorWindows.Extensions.primeSample x)
+                (fun i p =>
+                  (PrimeFactorWindows.Extensions.retainedIndices (PrimeFactorWindows.Extensions.outerCut x) p (a i)
+                      (b i)).card)
+                v -
+              ∏ i, (ProbabilityTheory.poissonMeasure (b i - a i).toNNReal).real {v i}|) /
+        2)
+    Filter.atTop (nhds 0)
+'Gillies.sieve_poisson_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gillies.maximum_gap {Q : ℕ} (hQ : 0 < Q) (ho : Odd Q) :
+  sSup (PrimeFactorWindows.Extensions.exclusionSet Q hQ) = sSup (PrimeFactorWindows.Extensions.gapSet Q hQ) / 2 - 1
+'Gillies.maximum_gap' depends on axioms: [propext, Classical.choice, Quot.sound]

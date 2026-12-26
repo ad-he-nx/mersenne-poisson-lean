@@ -1,0 +1,25 @@
+name = "MersennePoisson"
+version = "1.0.0"
+defaultTargets = ["FactorWindows", "SieveLimit", "Challenge", "Solution"]
+
+[[require]]
+name = "FormalPapers"
+git = "https://github.com/google-deepmind/formal-papers.git"
+rev = "73c76b4ba5589d4214cc55baeacc7d3984d29c86"
+
+[[lean_lib]]
+name = "FactorWindows"
+
+[[lean_lib]]
+name = "ElkiesPrimeSums"
+roots = []
+globs = ["Papers.arxiv_2311_17231.+"]
+
+[[lean_lib]]
+name = "SieveLimit"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

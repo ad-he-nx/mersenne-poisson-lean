@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Gillies.two_blocks",
+    "Gillies.first_distance",
+    "Gillies.second_distance",
+    "Gillies.six_errors",
+    "Gillies.first_no_weak_limit",
+    "Gillies.second_no_weak_limit",
+    "Gillies.mass_separation",
+    "Gillies.mass_at_two_fifths",
+    "Gillies.model_lower_bounds",
+    "Gillies.sieve_poisson_limit",
+    "Gillies.maximum_gap"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
