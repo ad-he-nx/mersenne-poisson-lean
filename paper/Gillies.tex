@@ -1,0 +1,1161 @@
+% Compile twice with pdfLaTeX.
+\documentclass[11pt,a4paper,twoside]{article}
+\usepackage[margin=26mm,top=27mm,bottom=34mm,headheight=22.5pt,headsep=19.5pt,footskip=36pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype,xcolor,fancyhdr,titlesec,booktabs}
+\usepackage[bookmarksopen,colorlinks]{hyperref}
+\definecolor{navy}{HTML}{183653}
+\definecolor{ink}{HTML}{172432}
+\definecolor{teal}{HTML}{006B61}
+\definecolor{linecol}{HTML}{8299A8}
+\hypersetup{linkcolor=teal,urlcolor=teal,citecolor=teal,
+  pdfauthor={Adam Henriksson},
+  pdftitle={A counterexample to Gillies' Poisson law for prime factors of Mersenne numbers},
+  pdfsubject={The distribution of distinct prime divisors of Mersenne numbers},
+  pdflang={en}}
+\IfFileExists{opensans.sty}{\def\haveopensans{}}{%
+  \IfFileExists{OpenSans-SemiBold-T1-LF.tfm}{\def\haveopensans{}}{}}
+\ifdefined\haveopensans
+  \pdfmapfile{+opensans.map}
+  \font\titleface=OpenSans-SemiBold-T1-LF at 17.07pt
+\else
+  \newcommand{\titleface}{\sffamily\bfseries\fontsize{17.07}{21}\selectfont}
+\fi
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[LO,RE]{\sffamily\small\color{navy}Gillies' Poisson law for prime factors of Mersenne numbers}
+\fancyhead[LE,RO]{\sffamily\small\color{teal}\thepage}
+\renewcommand{\headrule}{\color{linecol}\hrule height .36pt width\headwidth}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrule}{}\fancyfoot[C]{\sffamily\small\color{teal}\thepage}}
+\setlength{\parindent}{12pt}\setlength{\parskip}{0pt plus .6pt}
+\setlength{\emergencystretch}{1.2em}
+\linespread{1.03}\raggedbottom
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\titleformat{\section}{\sffamily\bfseries\Large\color{navy}}{\thesection.}{.56em}{}
+\titlespacing*{\section}{0pt}{16pt plus 2pt minus 3pt}{9pt plus 1pt minus 2pt}
+\newcommand{\lead}[1]{\par\addvspace{5pt plus 1pt minus 1pt}\noindent
+  {\color{navy}\textbf{#1.}}\enspace\ignorespaces}
+\makeatletter
+\newcommand{\thmtitle}[1]{\Hy@raisedlink{\hypertarget{thm#1}{}}Theorem #1}
+\makeatother
+\newcommand{\minor}[1]{\lead{#1}}
+\newcommand{\pf}{\par\addvspace{4pt}\noindent\emph{Proof.}\enspace\ignorespaces}
+\newcommand{\End}{\unskip\nobreak\hspace{.55em plus 1fill}\(\square\)}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\TV}{d_{\rm TV}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\ls}{\lambda_p}
+\newcommand{\Po}{\operatorname{Pois}}
+\newcommand{\divs}{D_p}
+\newcommand{\paper}[2]{\href{https://doi.org/#1}{\emph{#2}}}
+\renewcommand{\labelenumi}{(\roman{enumi})}
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\thispagestyle{first}
+\begingroup\centering
+\vspace*{-2pt}
+{\color{navy}\titleface\baselineskip=21pt
+ A counterexample to Gillies' Poisson law\\
+ for prime factors of Mersenne numbers\par}
+\vspace{17pt}
+{\color{navy}\fontsize{12.2}{14}\selectfont Adam Henriksson\par}
+{\sffamily\small\color{teal}Revised December 26, 2026\par}
+\endgroup
+\vspace{22pt}
+
+\noindent{\color{navy}\textbf{Abstract.}}\enspace
+Let $p$ be prime. Gillies conjectured a Poisson law for the number of
+distinct prime divisors of $2^p-1$ in a growing interval $[A,B]$ below
+$\sqrt{2^p-1}$. We show that the conjecture fails even if $p$ is chosen
+uniformly among the primes in $(X,2X]$ and $A,B$ are the same for all
+of them. For all sufficiently large integers $X$ the predicted mean on $[2^{X/4},2^{X/2}]$
+is $\log 2$, but the product of eight primes in this interval would
+exceed $2^p-1$. We give counterexamples for every positive mean. In the
+smaller range $\log B=o(p)$ suggested by Wagstaff, we give an example
+where the predicted mean tends to zero and the relative error exceeds
+$0.397$ infinitely often.
+We present a computer-assisted proof, verified in Lean.
+The results have not been independently reviewed.
+
+\section{Introduction}
+Let $p$ be prime and put $M_p=2^p-1$. For $1<A<B$ write
+\[
+  \divs(A,B)=\#\{q\text{ prime}:q\mid M_p,\ A\le q\le B\},
+  \qquad
+  \ls(A,B)=\log\frac{\log B}{\log\max\{A,2p\}} .
+\]
+Each prime divisor is counted once. All logarithms are natural unless a
+base is indicated. Gillies \cite[p.~94]{gillies} conjectured that the count
+is asymptotically Poisson with mean asymptotic to $\ls(A,B)$. We consider
+the range
+\begin{equation}\label{range}
+  1<A<B<\sqrt{M_p},\qquad B\ge 2p,\qquad p\longrightarrow\infty,
+       \qquad B/A\longrightarrow\infty .
+\end{equation}
+In the original conjecture and in Wagstaff's restatement
+\cite[p.~385]{wagstaff}, one may take
+$B=\sqrt{M_p}$. We use the strict inequality throughout. The condition
+$B\ge2p$ makes the proposed mean nonnegative.
+
+Once $p$ is fixed the count is determined. We choose $p$ uniformly among
+all the primes in $(L_X,R_X]$, where $L_X<R_X$ are integers, $L_X\to\infty$
+and the number of primes in the interval tends to infinity. Fix $A=A_X$
+and $B=B_X$ in advance for the whole sample. The full-range law asserts
+that for every such choice satisfying \eqref{range} uniformly, if
+$\ls\to s\in(0,\infty)$ uniformly, then
+\begin{equation}\label{limit}
+   \prob\{\divs(A,B)=j\}\longrightarrow e^{-s}s^j/j!
+       \qquad\text{for every fixed integer } j\ge0 .
+\end{equation}
+A Poisson parameter asymptotic to $\ls$ gives the same limit.
+
+\lead{A counterexample}For integers $m\to\infty$ take
+\[
+             72m<p\le75m,\qquad A=2^{25m},\qquad B=2^{36m}.
+\]
+By the prime number theorem there are $\sim3m/\log m$ such primes. We have
+$2p<A$, $B/A=2^{11m}$ and $\ls=s=\log(36/25)$. Yet
+\[
+            B^2=2^{72m}\le 2^{p-1}<M_p<2^p\le 2^{75m}=A^3.
+\]
+Three distinct prime divisors in $[A,B]$ would have product at least $A^3$
+dividing $M_p$. Thus the probability of exactly three is zero for any
+weights on the block, whereas \eqref{limit} gives $(25/36)s^3/6>0$.
+For the event of at least three divisors the discrepancy is $1-\tfrac{25}{36}(1+s+s^2/2)\approx0.006163$.
+
+\newpage
+Wagstaff \cite[pp.~385, 387--388]{wagstaff} reports that H.~W. Lenstra, Jr.,
+questioned the use of the model up to the square root in estimating the
+frequency of Mersenne primes. The example above concerns the factor count
+itself and uses no estimate for that frequency. In Section~\ref{sec:all}
+we show that the same difficulty arises below every fixed positive power
+of $M_p$. In Section~\ref{sec:grouped} we consider the three classes
+$0,1,\ge2$ used in Wagstaff's computations. Grouping all counts above one hides the missing tail. We recover
+a contradiction by considering two adjacent intervals and their union.
+
+\section{Counterexamples for every positive mean}\label{sec:all}
+Ford \cite[\S1]{ford} points out that an integer $n\le x$ has at most $c$
+prime factors greater than $x^{1/c}$, for fixed $c>1$. The same restriction
+applies here. For $A>1$,
+\begin{equation}\label{prod}
+              A^{\divs(A,B)}\le
+              \prod_{\substack{q\mid M_p,\ q\ {\rm prime}\\ A\le q\le B}}q
+              \le M_p .
+\end{equation}
+Write $Z_s\sim\Po(s)$ and let $\TV(P,Q)=\sup_E|P(E)-Q(E)|$ be the
+total variation distance. We abbreviate $\divs(A,B)$ to $\divs$ when the
+endpoints are clear.
+
+\lead{\thmtitle{1}}Fix $s>0$ and $0<\theta\le 1/2$. Even after adding $B<M_p^\theta$
+to \eqref{range}, the following hold as $X$ tends to infinity through integers.
+\begin{enumerate}
+\setlength{\itemsep}{3pt}\setlength{\topsep}{1pt}
+\item For every $0<c<C<\infty$ there are common endpoints for the whole block
+$cX<p\le CX$ with $\ls=s$. They violate \eqref{limit} for every sequence of
+sampling weights on that block.
+\item If endpoints may be prescribed as functions of $p$, one rule with
+$\ls=s$ for all large $p$ violates \eqref{limit} for every sampling law with
+$p\to\infty$ in probability.
+\end{enumerate}
+In both cases $B/M_p^\theta\to0$ and the total variation distance stays
+bounded away from zero. In (ii) the endpoint inequalities hold for all
+sufficiently large $p$, hence with probability tending to one, and the
+limits for the endpoints are in probability.
+
+\pf For the first assertion choose $0<b<c\theta$, set $a=b e^{-s}$ and take
+\[
+       A=2^{aX},\qquad B=2^{bX},\qquad K=\lceil C/a\rceil .
+\]
+Then $A>2CX$ eventually, $B/A=2^{(b-a)X}\to\infty$, and
+$B/M_p^\theta\le 2^{(b-c\theta)X+\theta}\to0$.
+The ratio of logarithms is $b/a=e^s$. By \eqref{prod},
+$\divs\le\log M_p/\log A<C/a$, whence
+\[
+            \TV(\law(\divs),\Po(s))\ \ge\ \prob(Z_s\ge K)>0 .
+\]
+This covers the entire dyadic block $(X,2X]$, its subintervals and each odd
+residue class modulo four. The same endpoints work in each case.
+
+For the second assertion take $0<b<\theta$, $a=be^{-s}$ and use
+$A=M_p^a$, $B=M_p^b$. For all sufficiently large $p$, $A>2p$, $\ls=s$,
+$B/A=M_p^{b-a}$ and $\divs\le\lfloor1/a\rfloor$. The probability of the
+exceptional small exponents tends to zero.
+
+Suppose more generally that the bound on the count and the rate $s$ hold
+outside a set of probability $\delta$. Write $T$ for the Poisson tail above this bound. Even with arbitrary counts and rates on that set, the observed tail
+is at most $\delta$ and the averaged Poisson prediction is at least
+$(1-\delta)T$. Their total variation distance is at least
+$T-(1+T)\delta$. In the second case $T=\prob(Z_s>\lfloor1/a\rfloor)>0$.
+If $\delta<1$, discarding the exceptions gives the bound $T$.\End
+
+\minor{A necessary condition}
+On $cX<p\le CX$ suppose $\ls\to s\in(0,\infty)$ uniformly. If along a subsequence
+$\log B\ge\varepsilon X$, then
+\[
+       \log\max(A,2p)=e^{-\ls}\log B\ge e^{-s-1}\varepsilon X .
+\]
+Since $\log(2p)=O(\log X)$, the maximum must be $A$ eventually. Equation
+\eqref{prod} now gives a fixed bound on the count throughout that subsequence.
+Thus $\log B=o(X)$ is necessary for \eqref{limit}, even if $A,B$ vary
+irregularly with $X$. Requiring $B/\sqrt{M_p}\to0$ still allows the
+counterexamples of \hyperlink{thm1}{Theorem~1}.
+
+Wagstaff \cite[p.~389]{wagstaff} also used the interval
+$(2^{24},2^{34})$. Dilate its exponents by $m$ and take $68m<p\le72m$.
+Then $B^2<M_p<A^3$ and the parameter is still $\log(34/24)$.
+This preserves his ratio of logarithms while changing the scale relative to $p$.
+
+How small can one make the upper bound in \eqref{prod} if the block, the
+cutoff and the limiting mean are all prescribed?
+
+\lead{Proposition}Let $0<c<C$, $s>0$ and $0<\theta\le1/2$. Sample the primes
+in $(cX,CX]$ with common endpoints satisfying \eqref{range} uniformly,
+$B<M_p^\theta$ throughout and $\ls\to s$ uniformly. Define
+\[
+       K=\left\lceil\frac{C e^s}{c\theta}\right\rceil,\qquad
+       R_X=\max_{cX<p\le CX}\left\lfloor
+                     \frac{\log M_p}{\log A}\right\rfloor ,
+\]
+where the maximum runs over prime exponents. Then $R_X\ge K-1$ eventually.
+There are admissible endpoints for which $R_X=K-1$ eventually and
+$B/M_p^\theta\to0$ uniformly. Hence the largest limiting Poisson tail
+excluded by this common floor bound is $\prob(Z_s\ge K)$.
+
+\pf Let $p_-$ and $p_+$ denote the first and last primes of the
+block. The prime number theorem gives $p_-/X\to c$ and $p_+/X\to C$.
+The restriction at $p_-$ implies
+\[
+ \log A
+ \le e^{-\lambda_{p_-}}\log B
+ \le e^{-\lambda_{p_-}}\theta\log M_{p_-}.
+\]
+Thus $\liminf\log M_{p_+}/\log A\ge Ce^s/(c\theta)>K-1$.
+This proves the lower bound on $R_X$, including the case where the
+quantity in the ceiling is an integer.
+
+For the converse put $a=c\theta e^{-s}$ and choose
+\[
+             A=2^{aX}, \qquad B=2^{\theta(cX-\sqrt X)} .
+\]
+Eventually $A>2CX$, $\log(B/A)\to\infty$ and
+$\ls=s+\log(1-1/(c\sqrt X))\to s$. Moreover
+$B/M_p^\theta\le 2^{\theta(1-\sqrt X)}\to0$.
+Since $Ka\ge C$,
+\[
+                 M_p<2^{CX}\le A^K
+       \qquad(cX<p\le CX).
+\]
+Therefore $R_X\le K-1$. The upper Poisson tail excluded by
+$\divs\le R_X$ decreases with $R_X$, which proves the claim.\End
+
+\minor{The dyadic interval}
+With $c=1$, $C=2$, $\theta=1/2$ and $s=\log 2$, the threshold is $K=8$.
+For all large integers $X$ one may use $A=2^{X/4}$, $B=2^{X/2}$ to have the
+mean exactly $\log2$. Indeed $p\ge X+1$ gives $B^2<M_p$, and
+$A^8=2^{2X}>M_p$. The actual count is at most seven for each exponent.
+Thus $R_X=7$ eventually, by the proposition. The construction with a
+$\sqrt X$ correction also makes $B/M_p^\theta$ tend to zero uniformly.
+
+\minor{Mixtures of Poisson laws}One might try to fit a different mean to
+each prime exponent and then average the resulting laws. Fixing just the
+probability of zero already puts a restriction on such a fit.
+
+Let $P$ denote the observed law on the nonnegative integers. Write
+$v(P)=P\{0\}$ and $T_k(P)=P\{k+1,k+2,\ldots\}$. A mixed Poisson law $Q$
+first draws a nonnegative real $x$ from any distribution and then draws a
+$\Po(x)$ variable. No moment assumption on $x$ is needed.
+
+\lead{Proposition}For an integer $k\ge0$ and $s\ge0$ put $d=s^k/k!$ and $P_s=\Po(s)$.
+Every mixed Poisson law satisfies
+\[
+           T_k(Q)+d\,v(Q)\ \ge\ T_k(P_s)+d\,e^{-s}.
+\]
+Thus among all mixtures with $v(Q)=e^{-s}$ the ordinary Poisson law $P_s$
+has the smallest possible upper tail at every $k$. More generally, if
+each $Q_n$ is a mixed Poisson law,
+$T_k(P_n)\to0$ and $v(Q_n)\to e^{-s}$, then
+\[
+          \liminf_n\TV(P_n,Q_n)\ \ge\ T_k(P_s).
+\]
+
+\pf For a single rate $x\ge0$, the function to minimize is
+\[
+    f(x)=1-e^{-x}\sum_{j=0}^k\frac{x^j}{j!}+d e^{-x},
+    \qquad f'(x)=e^{-x}\frac{x^k-s^k}{k!}.
+\]
+It attains its minimum at $s$, including the case $k=0$ when it is constant.
+Average the inequality $f(x)\ge f(s)$. For the limit use
+$\TV(P_n,Q_n)\ge T_k(Q_n)-T_k(P_n)$.\End
+
+For $k=2$ in the opening example, a mixed Poisson fit with probability of zero tending to
+$25/36$ forces an eventual total variation error greater than $3/500$.
+This conclusion needs no assumption on the observed frequency of zero.
+
+\minor{Unrestricted mixtures}
+Assume only $T_k(P_n)\to0$ for some fixed $k$. For any sequence of mixed
+Poisson laws $Q_n$, the following are equivalent.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\topsep}{1pt}
+\item $\TV(P_n,Q_n)\to0$.
+\item $P_n\{j\}-Q_n\{j\}\to0$ for $j=0,\ldots,k$.
+\item $v(P_n)\to1$ and $v(Q_n)\to1$.
+\end{enumerate}
+Indeed, the first implication is immediate. Summing the finitely many
+differences in the second gives $T_k(Q_n)\to0$. For any $s>0$ the inequality
+$v(Q_n)\le e^{-s}$ would imply $T_k(Q_n)\ge T_k(P_s)>0$, so eventually
+$v(Q_n)>e^{-s}$. Let $s\downarrow0$ and use the test at zero. Finally the
+two probabilities of a nonzero count sum to an upper bound on total variation.
+\End
+
+\minor{Equivalent tests at a positive limiting mean}
+For count laws, convergence at every singleton to a probability law $P$
+implies convergence in total variation. Cancelling common mass gives
+\[
+ \TV(P_n,P)\le 1-\sum_{j\in F}\min\big(P_n\{j\},P\{j\}\big)
+ \qquad(F\text{ finite}).
+\]
+Take $n\to\infty$ and then exhaust the integers by $F$. Total variation
+implies weak convergence. The converse follows by testing the intervals
+$(j-\tfrac12,j+\tfrac12)$, whose boundaries have zero limiting mass. For random
+rates $r_n$ the distance from the mixture to $\Po(s)$ is at most
+$\varepsilon+\prob(|r_n-s|\ge\varepsilon)$ by coupling with an independent
+Poisson increment. Thus averaging the predicted laws over the sampled
+primes gives the same test as \eqref{limit} when $\ls\to s$ uniformly.
+\section{The probabilities of zero, one and at least two divisors}\label{sec:grouped}
+Wagstaff \cite[pp.~388--389]{wagstaff} grouped the counts into $0$, $1$ and
+$\ge2$ in his chi-square statistic. The opening example
+does not by itself rule out agreement in these three classes. To see the
+difficulty, divide the interval into two parts of equal predicted mean.
+
+For $72m<p\le75m$ take $A=2^{25m}$, $C=2^{30m}$ and $B=2^{36m}$.
+Write $U=\divs(A,C)$, $V=\divs(C,B)$ and $W=\divs(A,B)$. Since $C$ is
+composite, $W=U+V\le2$. The three parameters are $t,t,2t$ with $t=\log(6/5)$.
+Both shorter endpoint ratios tend to infinity.
+
+For an integer count $Y$ put $G(Y)=\min(Y,2)$, and let
+\[
+  f(v)=\E G(Z_v)=2-(2+v)e^{-v}, \qquad
+  d(Y,v)=\TV\big(\law(G(Y)),\law(G(Z_v))\big).
+\]
+\lead{\thmtitle{2}}For any choice of weights on the primes in the block, used for all three counts,
+\begin{equation}\label{group}
+   \max\{d(U,t),d(V,t),d(W,2t)\}
+   \ \ge\ d_*=\frac{2f(t)-f(2t)}{6}
+   =\frac{1-5\log(6/5)}{108}>0 .
+\end{equation}
+This bound is best possible using only nonnegativity, integrality and $U+V=W\le2$.
+
+\pf Since $G$ takes values in $[0,2]$, the absolute mean error for each
+grouped law is at most twice its total variation error. For the actual counts
+$G(U)+G(V)=G(W)$. Subtract the three predicted means and apply the triangle
+inequality to obtain \eqref{group}. Substitution gives the stated constant, positive
+because $\log(1+1/5)<1/5$. No independence assumption enters the argument.
+
+To prove optimality for these constraints, write $z=e^{-t}=5/6$ and give the
+following probabilities to the six possible pairs.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+$(U,V)$ & Probability per pair & $(U,V)$ & Probability per pair\\
+\midrule
+$(0,0)$ & $z^2-d_*$ & $(1,1)$ & $t(z-z^2)$\\
+$(1,0),(0,1)$ & $tz^2$ & $(2,0),(0,2)$ & $1-(1+t)z-d_*$\\
+\bottomrule
+\end{tabular}
+\end{center}
+They sum to one by $6d_*=2f(t)-f(2t)$. Also $d_*<1/108$ and
+$1-(1+t)z\ge zt^2/2>1/108$, since $t>1/6$ by integration.
+Each shorter marginal moves exactly $d_*$ of the grouped Poisson mass from
+category $2$ to $0$. The long marginal moves $d_*$ from $0$ to $2$. Thus all
+three distances equal $d_*$. The construction uses only $U,V\ge0$ integral and $U+V\le2$. Whether these
+probabilities can be realized by Mersenne numbers is a separate question.\End
+
+\minor{The chi-square test}
+For a uniform sample of $N$ primes, write $P_i$ and $Q_i$ for the observed and
+predicted proportions in the three categories. By Cauchy--Schwarz, Pearson's
+statistic $N\sum_i(P_i-Q_i)^2/Q_i$ is at least $4N\TV(P,Q)^2$. Its maximum
+over the three intervals is therefore at least $4Nd_*^2$, which diverges with $N$.
+This also holds within either odd class modulo four, by the prime number theorem
+in arithmetic progressions \cite{davenport}. We use it only for fixed
+moduli, including in the arguments below.
+
+\section{When does the product bound allow a Poisson law?}\label{sec:real}
+At stage $n$, sample an odd prime exponent $p$ according to any law such that
+$p\to\infty$ in probability. Let a ceiling $U=U_n(p)$ satisfy
+$2p\le U<\sqrt{M_p}$ on the sample. Define
+\[
+   \ell=\frac{\log(2p)}{\log M_p},\qquad
+   \beta=\frac{\log U}{\log M_p}.
+\]
+Recall the restriction on
+prime divisors used by Gillies \cite[p.~94]{gillies}. For each prime $q\mid M_p$, the order of $2$ modulo $q$ divides $p$ and
+cannot be one, so it equals $p$. Since $p\mid q-1$ and both primes are odd,
+we have $q=2kp+1$ for some integer $k\ge1$. Thus every prime divisor up to $U$ is
+represented by a point $x=\log q/\log M_p$ in $[\ell,\beta]$. By
+\eqref{prod} the sum of these points is at most one. We ask what follows from just the
+location of these points and the bound on their sum.
+
+\lead{\thmtitle{3}}The following two statements are equivalent.
+\begin{enumerate}
+\setlength{\itemsep}{3pt}\setlength{\topsep}{1pt}
+\item $\beta\to0$ in probability.
+\item For each $(n,p)$ one can choose a law for a random finite set of real points in
+$[\ell,\beta]$ with sum at most one, so that for every admissible endpoint rule
+$A=A_n(p), B=B_n(p)\le U$ the count in
+$[\log A/\log M_p,\log B/\log M_p]$ has total variation error tending to zero
+against the mixture $\E[\Po(\ls(A,B))]$.
+\end{enumerate}
+Here admissible means $1<A<B\le U$, $B\ge 2p$ on the sample and
+$B/A\to\infty$ in probability. The same conditional law must work for all the intervals. Their endpoints
+may depend on $p$ and the stage, but may not depend on the random set.
+The mixture averages Poisson probabilities over the exponent law.
+If condition (i) fails, the actual divisor counts also fail the universal test in
+condition (ii).
+
+\pf Given $p$, take a Poisson process of intensity $dx/x$ on
+$[\ell,\beta]$ \cite[Chs.~2--3]{last}. More explicitly, put
+$H=\log(\beta/\ell)$. For $H>0$ first draw the number of points from
+$\Po(H)$, then choose that many points independently with density $1/(Hx)$
+on this interval. For $H=0$ take the empty set. Almost surely the points
+are distinct. By Poisson thinning the count in each of the indicated
+intervals has the Poisson law of mean $\log(\log B/\log\max(A,2p))$.
+Intervals with disjoint interiors give independent counts conditional on
+$p$, since a prescribed endpoint has probability zero of being sampled.
+The expected sum of the points is
+\[
+                  \int_\ell^\beta x\,\frac{dx}{x}=\beta-\ell .
+\]
+Replace the entire configuration by the empty set if the sum exceeds one.
+Markov's inequality bounds the probability of a change by $\beta-\ell$.
+On the complementary event every interval count is unchanged. This
+also bounds the distance for any finite vector of counts, compared with
+the counts of the original process. Averaging over $p$ bounds the error by $\E\beta\to0$ since $0\le\beta\le1/2$.
+
+Conversely, along a subsequence suppose $\prob(\beta\ge b)\ge\delta>0$ for
+some $b>0$. Fix $s>0$ and $a=b e^{-s}$. On
+$E=\{\beta\ge b,\ M_p^a>2p\}$ use $A=M_p^a$, $B=M_p^b$.
+Off $E$ use $A=\sqrt p$, $B=2p$. Both choices have $B/A\to\infty$ in
+probability. On $E$ at most $r=\lfloor1/a\rfloor$ points can be counted, with $r\ge2$. Off
+$E$ the only possible point in the window is $\ell$, so the count is at most one.
+The mixture puts mass
+\[
+          \prob(E)\prob(Z_s>r)\ \ge\ (\delta-o(1))\prob(Z_s>r)
+\]
+above $r$, whereas the actual mass there is zero. This proves necessity.\End
+
+The points constructed in this proof need not come from prime divisors.
+Thus (i) is necessary for the assertion about the actual divisors. Its
+sufficiency for those divisors would require a further argument.
+
+\minor{A finite construction}There is another proof of (i) $\Rightarrow$ (ii)
+in which the possible locations of the points form a finite geometric
+progression. Condition on $p$. Set $H=\log(\beta/\ell)$, $d=\ell/(2H+5)$,
+$N=\lfloor H/d\rfloor$ and $x_j=\ell e^{jd}$, $0\le j\le N+1$.
+At the first $N+1$ sites $x_0,\ldots,x_N$ take independent $Y_j\sim\Po(d)$. Keep the occupied sites,
+returning the empty set whenever the following quantity exceeds one.
+\[
+    C=\sum_{j=0}^N \left(x_j\ind_{\{Y_j>0\}}+2\ind_{\{Y_j\ge2\}}\right).
+\]
+Since $\prob(Y_j>0)\le d$, $\prob(Y_j\ge2)\le d^2$ and
+$dx_j\le x_{j+1}-x_j$, we get
+\[
+  \E C\le x_{N+1}-\ell+2(N+1)d^2
+  \le \beta+d-\ell+2(H+1)d=\beta-2d .
+\]
+Here $x_{N+1}\le\beta e^d\le\beta(1+2d)\le\beta+d$.
+Except on the deletion event all multiplicities are at most one.
+On the logarithmic scale the sites are spaced $d$ apart. The sum of the
+$Y_j$ over a closed interval is Poisson of mean $d$ times the number of
+sites in it. Rounding the two endpoints changes the logarithmic length
+of the intersection with $[\ell,\beta]$ by at most $2d$.
+To couple the two laws, start with a Poisson variable of the smaller
+mean and add an independent Poisson variable of mean equal to the
+difference. The probability of a change is at most $2d$. Markov's inequality now gives total
+error at most $\E C+2d\le\beta$, uniformly for every interval.\End
+
+\newpage
+\section{The relative error in the mean}\label{sec:jump}
+Wagstaff \cite[p.~390]{wagstaff} considers the numerical evidence to
+support the conjecture only for $\log B=o(p)$. In this range the proposed
+mean may tend to zero. The observed and predicted probabilities of a
+nonzero count may then both tend to zero even if their ratio stays far
+from one along a subsequence. We give such an example. The main observation
+is that the interval can be extended past a whole range of numbers which
+cannot be prime divisors of $M_p$.
+
+\lead{\thmtitle{4}}Let $u$ tend to infinity through integers. Fix $1<r<3$, put
+$b=3/r$ and sample uniformly from \emph{all} primes $u<p\le ru$. Take
+\[
+  A=\sqrt u,\qquad C(u)=b^{\lceil\log_b(2ru)\rceil},\qquad B=\lfloor C(u)\rfloor+1.
+\]
+Put $\mu_u=\E\ls(A,B)$, $m_u=\E\divs(A,B)$, $c=r-1-\log r$ and $h=(r-1)\log(3/r)$. Then
+\begin{equation}\label{lower}
+    \limsup_{u\to\infty}\left|\frac{m_u}{\mu_u}-1\right|
+       \ \ge\ \frac{h}{2c+h}.
+\end{equation}
+For $r=2$ this lower bound is $\log(3/2)/(2-2\log2+\log(3/2))$, about
+$0.398$. It tends to one as $r\downarrow1$. For each fixed $r$ the total
+predicted number of occurrences in the sample tends to infinity.
+
+\pf We round $2ru$ up to the nearest power of $b$, then take the next integer. Thus $2ru<B\le6u$, since $C(u)<6u$ and $u$ is integral.
+In particular \eqref{range} holds and $\log B=O(\log p)$. Every prime divisor has the form $2kp+1$. Since $B$ is an integer
+and $B>2ru\ge 2p$, the interval contains $2p+1$. For $k\ge3$ we
+have $2kp+1>6u$.
+If $q=4p+1$ were a prime divisor, then $2^{(q-1)/2}=2^{2p}\equiv1\bmod q$.
+But $q\equiv5\bmod8$, so Euler's criterion and the supplementary law for $2$
+give $2^{(q-1)/2}\equiv-1\bmod q$. Consequently
+\[
+ \divs(A,B)=y_p=\ind_{\{\,2p+1\ {\rm is\ prime\ and\ divides}\ M_p\,\}} .
+\]
+Write $T(u)=\sum_{u<p\le ru} y_p$ and $H(u)=\sum_{u<p\le ru}\ls(A,B)$,
+with sums over primes. Then $m_u/\mu_u=T(u)/H(u)$ and
+$T(u+1)-T(u)=O_r(1)$ because only a bounded number of exponents can change.
+
+Put $L=\log u$ and $D=\log(B/(2p))$. Integrating $1/x$ from $\log(2p)$
+to $\log B$ gives $\ls L\le D\le\ls\log B$. Since $0\le D\le\log 3$,
+\[
+  0\le D/L-\ls\le\frac{\log 3\log 6}{L^2}.
+\]
+It follows from the prime number theorem that
+\begin{align*}
+ H(u)&=\frac{u}{L^2}
+       \left(\int_1^r\log\frac{B}{2ut}\,dt+o(1)\right)\\
+     &=\frac{u}{L^2}\left(c+(r-1)\log\frac{B}{2ru}+o(1)\right).
+\end{align*}
+Indeed, $(L/u)\sum_{u<p\le ru} g(p/u)\to\int_1^r g(t)\,dt$ holds first
+for step functions by the prime number theorem and then for continuous
+$g$ by uniform approximation. Apply this to
+$1$ and $\log t$. The coefficient $\log(B/(2u))$ of the constant function is
+bounded. Finally $\int_1^r\log(r/t)\,dt=r-1-\log r=c>0$, so $H(u)\to\infty$.
+
+Put $u_j=\lfloor b^j/(2r)\rfloor$. Eventually $2ru_j$ lies in $(b^{j-1},b^j]$
+and $2r(u_j+1)$ in $(b^j,b^{j+1}]$. Thus $C(u_j)=b^j$ and
+$C(u_j+1)=b^{j+1}$. On dividing by $u_j/\log^2 u_j$, the two predicted totals
+tend respectively to $c$ and $c+h$. The actual totals differ by $O_r(1)$.
+For $e(u)=|T(u)/H(u)-1|$, the triangle inequality gives
+\[
+  \max\{e(u_j),e(u_j+1)\}\ \ge\
+  \frac{H(u_j+1)-H(u_j)-|T(u_j+1)-T(u_j)|}
+       {H(u_j+1)+H(u_j)} .
+\]
+The right side tends to $h/(2c+h)$. This proves \eqref{lower}.\End
+
+For example, on $(u,2u]$ the upper endpoint jumps from about $4u$ to
+about $6u$ along these pairs of successive values of $u$. The number of
+predicted occurrences jumps by order $u/\log^2 u$. Only the few primes
+entering or leaving the sample can change the observed total.
+
+The same bound on the limit superior holds for the relative errors in the probabilities of exactly one divisor and of at least one divisor. Both observed proportions equal $m_u$. Their respective
+mixture predictions are $\E(\ls e^{-\ls})$ and $\E(1-e^{-\ls})$, each
+$\mu_u(1+o(1))$ since $\sup_p\ls=O_r(1/\log u)$.
+
+\minor{Convergence in total variation}
+For a fixed finite set $S$ of odd primes, $y_p=1$ forces $p$ to avoid one
+nonzero class modulo each $\ell\in S$ once $u>\max S$. Otherwise $\ell$ would
+divide the larger prime $2p+1$. By the Chinese remainder theorem and the prime
+number theorem in fixed progressions,
+\[
+  \limsup_{u\to\infty}m_u\ \le\
+  \prod_{\ell\in S}\left(1-\frac{1}{\ell-1}\right).
+\]
+The product tends to zero as $S$ exhausts the odd primes, by divergence of
+the sum of reciprocals of the primes. Thus $m_u\to0$. Both the observed law
+and the mixture approach the point mass at zero in total variation, since their
+nonzero probabilities are at most $m_u$ and $\mu_u$ respectively.
+
+\section{Intervals well above the least possible divisor}
+In \hyperlink{thm4}{Theorem~4} the lower endpoint lies below $2p$. One can ask whether
+requiring $A/(2p)\to\infty$ would give the correct mean. If the sample
+may consist of any growing number of consecutive primes, the following
+example gives a negative answer.
+
+\lead{\thmtitle{5}}There are intervals of $n$ consecutive primes, $n\to\infty$,
+with common endpoints satisfying \eqref{range} on which every count is zero,
+although
+\[
+  \min_p A/(2p)\to\infty,\qquad B/A=n,\qquad
+  \log B\sim\log p,\qquad \ls(A,B)>0 .
+\]
+The predicted mean tends to zero and its relative error is one for all weights.
+In fact, for every large integer $X$ one can take a length $n=n(X)\to\infty$
+so that a proportion tending to one of the strings of that length among
+the primes of $(X,2X]$ have this property, with the same $A,B$.
+
+\pf Fix $n\ge2$ for the moment. For each integer
+$1\le k\le n^2$, the fraction of primes $X<p\le2X$ for which $2kp+1$
+is prime tends to zero. Indeed, apply the preceding sieve with primes
+$\ell\nmid 2k$. Each excludes one nonzero class $-(2k)^{-1}\bmod\ell$
+and the same product tends to zero. A finite union over $k$ therefore
+excludes only $o(N_X)$ primes, where $N_X$ is the size of the block.
+
+Each excluded prime spoils at most $n$ of the $N_X-n+1$ possible starts of
+strings of $n$ consecutive primes. Thus the fraction of unspoiled strings
+tends to one. Use the same endpoints for every string,
+\[
+                     A=2nX,\qquad B=2n^2X .
+\]
+Since $p>X$, every possible prime divisor at most $B$ has the form $2kp+1$
+with $k\le n^2$. No such divisor occurs in an unspoiled string.
+
+Call a string good if all its counts are zero. Every unspoiled string
+is good. For each fixed $n$ the proportion of good strings is at least $1-1/n$ for all sufficiently
+large $X$. Choose strictly increasing starting scales for these guarantees,
+also requiring $\log X\ge n^2$, and use length $n$ up to the next scale.
+This gives the assertion for every large $X$. Uniformly for $X<p\le 2X$ we
+have $A/(2p)\ge n/2$, $\log B\sim\log p$, $B<\sqrt{M_p}$ eventually and
+\[
+      \ls=\log\left(1+\frac{\log n}{\log(2nX)}\right)
+          \sim\frac{\log n}{\log X}\longrightarrow0 .
+\]
+The argument works for every diverging length below this cap, with
+its corresponding endpoints. It needs no uniform sieve estimate in $n$.\End
+
+\lead{A larger sample}Here $n\ls\to0$. To make the predicted total diverge,
+allow sampling in a residue class. For each $n$ choose distinct primes
+$\ell_k>2n^2$, $1\le k\le n^2$. The Chinese remainder theorem gives a
+reduced class $a$ modulo $Q=\prod_k\ell_k$ with $2ka+1\equiv0\bmod\ell_k$
+for every $k$. Take all primes in that class in $(X,2X]$, with the same
+$A,B$. For $X>Q$ each candidate $2kp+1$ has a proper divisor $\ell_k$.
+The prime number theorem for this fixed progression lets us choose $X$ with
+$\log X\ge n^2$ and at least $(\log X)^2$ sample primes. The predicted total
+is then at least $(1+o(1))\log n\log X$, and all observed counts are zero.
+
+\minor{A fixed positive mean}
+What if the predicted mean stays positive? Convergence in distribution
+on the full sample would then force very large means on some growing
+subintervals.
+
+\lead{Proposition}Fix $s>0$. Put $A=X^2$ and $B=X^{2e^s}$. For each $X$,
+consider intervals of consecutive primes contained in $(X,2X]$ and use uniform
+weights within the chosen interval. The following two assertions cannot both hold.
+\begin{enumerate}
+\setlength{\itemsep}{3pt}\setlength{\topsep}{1pt}
+\item On the entire dyadic block, $\divs(A,B)$ converges in law to $\Po(s)$.
+\item On every sequence of such subintervals whose numbers of primes tend to
+infinity, the actual mean converges to $s$.
+\end{enumerate}
+
+\pf Here $\ls=s$ eventually and $\log B=o(p)$. Under the first
+assertion the maximum $L_X$ of the counts in the dyadic block tends to infinity,
+since each fixed upper tail of $\Po(s)$ is positive. Let $N_X$ be the number of
+primes in the block. For all sufficiently large $X$, choose a consecutive subinterval of
+$k_X=\min(N_X,\lfloor\sqrt{L_X}\rfloor)$ primes containing a maximizer.
+Then $k_X\to\infty$ but the subinterval mean is at least
+$L_X/k_X\ge\sqrt{L_X}\to\infty$.\End
+
+Here the choice of subinterval uses the observed counts. The proposition
+leaves open the distribution on the entire block.
+
+\section{Fixed multipliers and a continuous upper endpoint}
+We return to the sample in \hyperlink{thm4}{Theorem~4} with $r=2$. We can also obtain a
+lower bound on the relative error when the upper endpoint varies continuously.
+Take integer $X\ge2$ and sample primes in $(X,2X]$.
+
+\lead{An interval free of divisors}For every prime in the sample,
+\begin{equation}\label{gap}
+       \divs(4X,6X)=0 .
+\end{equation}
+Indeed $p<2X$ since $2X$ is composite, so $2p+1\le4X-1$.
+The value $4p+1$ was excluded in \hyperlink{thm4}{Theorem~4}, and $6p+1>6X$.
+In particular, for $A=\sqrt X$ the count is $y_p$ for \emph{every}
+$B\in[4X,6X]$. If $p\equiv1\bmod4$, even $2p+1$ is impossible. It is
+$3\bmod8$, whereas $2^p\equiv1\bmod (2p+1)$ would contradict Euler's
+criterion if $2p+1$ were prime. Thus either endpoint gives relative error
+one on this fixed residue class whenever the subsample is nonempty,
+hence for all large $X$ by the prime number theorem in progressions.
+Wagstaff studied such classes \cite[p.~388]{wagstaff}.
+
+\lead{Two linear rules}For the same arbitrary weights in both experiments,
+write $m=\E y_p$, $\mu_i=\E\ls(\sqrt X,iX)$ for $i=4,6$. Then $0<\mu_4<\mu_6$,
+and
+\begin{equation}\label{twolinear}
+ \max_{i\in\{4,6\}}|m/\mu_i-1|\ \ge\
+ \frac{\mu_6-\mu_4}{\mu_6+\mu_4},
+ \qquad
+ \mu_6-\mu_4=\log\frac{\log(6X)}{\log(4X)} .
+\end{equation}
+The inequality follows by bounding $|m-\mu_4|+|m-\mu_6|$ from both sides,
+with equality for the scalar choice $m=2\mu_4\mu_6/(\mu_4+\mu_6)$.
+
+For uniform sampling the integral estimate in \hyperlink{thm4}{Theorem~4} gives
+the limit $0.397838\ldots$ for the right side of \eqref{twolinear}.
+For arbitrary weights the right side is eventually at least $1/5$, since
+$\mu_4\le\log(\log(4X)/\log(2X))$ and
+$\log(3/2)/(2\log2+\log(3/2))>1/5$.
+
+\minor{Fixed multipliers}
+For uniform sampling, fix $d\in[4,6]$, $A=\sqrt X$ and $B=dX$. Let $m_X$ be the
+observed mean and $\mu_X$ the average of $\ls$ over the sample. Then
+the prediction $m_X/\mu_X\to1$ is equivalent to the following asymptotic formula,
+with $Y(x)=\sum_{p\le x}y_p$ over odd primes and $K_d=1+\log(d/8)$.
+\[
+  Y(x)=\#\{p\le x:p,\ 2p+1\ \text{prime},\ p\equiv3\bmod4\}
+       \ \sim\ K_d\,x/\log^2x .
+\]
+The identity follows from Euler's criterion, since $2p+1\equiv7\bmod8$
+when $p\equiv3\bmod4$. The estimate for $H$ in \hyperlink{thm4}{Theorem~4} gives
+$H(X)\sim K_dX/\log^2 X$, while $T(X)=Y(2X)-Y(X)$.
+The asserted asymptotic for $Y$ implies the one for $T$ by subtraction.
+Conversely extend the latter to real $X$ by rounding, which changes $T$ by
+$O(1)$. Sum $T(x/2^j)$ over $j\ge1$ with $x/2^j\ge\sqrt x$. The leftover
+is $O(\sqrt x)$, and after division by $x/\log^2x$ the summands are bounded
+by a constant times $2^{-j}$ and tend to $K_d2^{-j}$. Hence the sum tends
+to $K_d$. Since $K_d$ is strictly increasing, at most one $d$ can work.
+
+\minor{A continuous upper endpoint}
+Put $x=2^{\lfloor\log_2 X\rfloor}$ and $B(X)=6\max\{x,2(X-x)\}$.
+On $[x,3x/2]$ the value is $6x$, and on $[3x/2,2x]$ it is $12(X-x)$.
+The pieces have slopes $0$ and $12$ and join at their endpoints. Hence $B$ is continuous and nondecreasing
+on $X>0$, and
+satisfies $4X\le B(X)\le6X$ and $B(2X)=2B(X)$. Use $A=\sqrt X$ and
+uniform dyadic sampling at integer $X$. With $T,H$ defined as in \hyperlink{thm4}{Theorem~4}
+for these endpoints, set $L_j=\sum_{2^j<p\le3\cdot2^{j-1}} y_p$. For $x=2^j$, $j\ge1$,
+\[
+ T(3x/2)-T(x)=L_{j+1}-L_j .
+\]
+If the difference were eventually negative, the nonnegative integers
+$L_j$ would eventually decrease strictly. Thus $T(3x/2)\ge T(x)$
+infinitely often.
+At the two arguments $x$ and $3x/2$ the upper endpoint is the same,
+namely $6x$, so that the respective multipliers are 6 and 4.
+In units of $x/\log^2 x$, $H(x)$ and $H(3x/2)$ therefore tend to
+$a=1+\log(3/4)$ and $b=\tfrac32(1-\log2)<a$. On the pairs
+with $T(3x/2)\ge T(x)$ we have
+\[
+  H(x)-H(3x/2)\le |H(x)-T(x)|+|H(3x/2)-T(3x/2)|.
+\]
+Dividing by $H(x)+H(3x/2)$ gives
+$\limsup_X |T(X)/H(X)-1|\ge(a-b)/(a+b)\approx0.21494$.
+
+\section{A sharp bound for the error at a positive limiting mean}
+The gap \eqref{gap} also gives information in the range $\log B=o(p)$ when
+the mean stays positive. Here the predicted laws can approach one another,
+but the arithmetic forces their observed counts to agree \emph{exactly}.
+
+\lead{\thmtitle{6}}Fix $s>0$. For integers $X\to\infty$ use the same arbitrary
+sampling weights on primes $X<p\le2X$ for all windows
+\[
+  4X\le A\le6X,\qquad B=(4X)^{e^s}.
+\]
+Uniformly in $A$, these are eventually admissible, $B/A\to\infty$,
+$\log B=o(X)$, and
+\[
+  v(A)=\ls(A,B)=s-\log\frac{\log A}{\log(4X)}\ \longrightarrow\ s .
+\]
+Let $P_X$ denote the common observed law, which is independent of $A$ by
+\eqref{gap}. For all large $X$ the two extreme windows satisfy
+\begin{equation}\label{void}
+ \max_{A\in\{4X,6X\}}
+   |P_X\{0\}-e^{-v(A)}|
+ \ \ge\ \frac{e^{-s}\log(3/2)}{2\log(4X)} .
+\end{equation}
+For total variation put $k=\lceil s\rceil-1$, $\delta_X=\log(\log(6X)/\log(4X))$
+and $F_k(v)=\prob(Z_v\le k)$. For all sufficiently large $X$,
+\begin{align}
+  \sup_{4X\le A\le6X}\TV(P_X,\Po(v(A)))
+   &\ge \inf_P\sup_{4X\le A\le6X}\TV(P,\Po(v(A)))\notag\\
+   &=\frac{F_k(s-\delta_X)-F_k(s)}{2}\notag\\
+   &\sim\frac{\log(3/2)}{2\log X}\,e^{-s}\frac{s^k}{k!}.
+   \label{minimax}
+\end{align}
+The infimum ranges over all probability laws on the nonnegative integers.
+
+\pf Since $e^s>1$, $B/(6X)\to\infty$, and $\log B=O_s(\log X)$
+puts $B$ below every square root in the sample eventually. The two predicted
+zero probabilities are $\log(4X)/\log B$ and $\log(6X)/\log B$. Half of their
+difference gives \eqref{void} by the triangle inequality.
+
+Eventually $k<s-\delta_X\le s\le k+1$. For any two rates in this interval
+the Poisson masses at $j\le k$ decrease as the rate increases, and those at
+$j\ge k+1$ increase. This follows by differentiating $e^{-v}v^j/j!$.
+Consequently the distance between two such laws equals the difference of
+their $F_k$ values in absolute value. Half the distance between the extreme
+laws is a lower bound for every $P$. Their equal mixture attains
+this lower bound. Indeed, by convexity of total variation in its first
+argument, the distance from the mixture to an intermediate law is at
+most the average of the distances from the two extreme laws. The two
+distances add up to the distance between the extremes, by the formula
+for $F_k$. Finally
+$F_k'(v)=-e^{-v}v^k/k!$ and $\delta_X\sim\log(3/2)/\log X$.\End
+
+The constant is optimal given only that the observed laws coincide. This
+rules out a uniform $o(1/\log X)$ error for the displayed rates. The lower
+bound tends to zero, so it leaves ordinary convergence at positive mean open.
+
+\section{No common rate of convergence}\label{sec:slow}
+\hyperlink{thm6}{Theorem~6} compares polynomial windows whose means approach $s$ at slightly
+different speeds. Here all the means are \emph{exactly} $s$ and even the
+successive ratios of both endpoints tend to one.
+
+\lead{\thmtitle{7}}Fix $s>0$. Let $\varepsilon_X>0$ tend to zero at any prescribed
+speed and let $h_X$ be any integer sequence tending to infinity. There are common
+endpoints $A_X,B_X$ on the primes $X<p\le2X$ satisfying \eqref{range} with
+$\ls=s$ eventually and $\log B_X=o(X)$. Both endpoints increase strictly and
+the successive increments of their logarithms decrease weakly to zero. There
+are integers $k_X\to\infty$ with $k_X\le h_X$ eventually such that, for
+\emph{every} choice of weights, the observed law $P_X$ and $Q=\Po(s)$ satisfy
+\[
+ P_X([k_X,\infty))=0,\qquad
+ \frac{\TV(P_X,Q)}{\varepsilon_X}\ge
+ \frac{Q\{k_X\}}{\varepsilon_X}\longrightarrow\infty .
+\]
+For each sequence of weights there is even a \emph{single fixed} event
+$E\subseteq\mathbb N_0$ with
+\[
+          \limsup_X \frac{|P_X(E)-Q(E)|}{\varepsilon_X}=\infty.
+\]
+
+\pf Set $d=e^{-s}$ and $K_n=\lceil 2(n+1)/d\rceil+n$ for $n\ge0$.
+Choose nondecreasing integers $u_X\to\infty$ so slowly that eventually, with
+$n=u_X$,
+\[
+   4X<2^{dX/(n+1)},\qquad K_n\le h_X,\qquad
+   n\varepsilon_X<Q\{K_n\}.
+\]
+For each fixed $n$ all three inequalities hold from some stage onward.
+Choose strictly increasing starting stages and use $n$ until the next stage.
+Take $u_X=0$ before the first stage. Define
+\[
+  F_X=\sum_{j=0}^{X-1}\frac{1}{u_j+1},\qquad
+  B_X=2^{F_X},\qquad A_X=2^{dF_X},\qquad k_X=K_{u_X}.
+\]
+The increments of $F_X$ decrease weakly to zero, so $F_X=o(X)$ by Ces\`aro
+averaging. Also $F_X\ge X/(u_X+1)$, whence $A_X>4X$ eventually and
+$F_X\to\infty$. This gives the mean, the ratio and the strict upper cutoff.
+Since $A_X^{k_X}\ge 2^{2X}>M_p$, the first conclusion follows from \eqref{prod}.
+
+To obtain a fixed event, identify subsets of $\mathbb N_0$ with their binary
+indicator sequences, a compact metric space in the product topology.
+For a probability law $R$, the map $E\mapsto R(E)$ is continuous by
+uniform approximation with finite sums. For each integer $m\ge1$ the set
+\[
+  \bigcup_{X\ge m}\{E:|P_X(E)-Q(E)|>m\varepsilon_X\}
+\]
+is open and dense. Indeed, prescribe finitely many bits. Choose $X\ge m$ so
+large that $k_X$ lies beyond them and $Q\{k_X\}>2m\varepsilon_X$.
+Toggling just this bit changes the signed error by $Q\{k_X\}$, so one of
+the two choices belongs to the union. Baire's theorem gives an event in
+all these sets, even simultaneously for any countable list of weight
+sequences.\End
+
+Since $k_X\to\infty$, the probability $Q\{k_X\}$ tends to zero. The
+theorem rules out a common rate, but the lower bound is consistent
+with convergence for each choice of endpoints.
+
+\section{An exact threshold for the three classes}
+For a Poisson approximation to the full count in \hyperlink{thm3}{Theorem~3} we needed
+$\beta\to0$. Suppose we ask only for the probabilities of zero, one and
+at least two points. For these three classes we can obtain exact agreement
+even when $\beta$ is fixed.
+
+\lead{\thmtitle{8}}Let $0<\ell<\beta$. There exists a random finite set
+$S\subseteq[\ell,\beta]$ with $\sum_{x\in S}x\le1$ such that for every
+$\ell\le a<b\le\beta$, writing $N=|S\cap[a,b]|$,
+\begin{equation}\label{cells}
+ \prob(N=0)=\frac ab,\qquad
+ \prob(N\ge2)=1-\left(1+\log\frac ba\right)\frac ab
+\end{equation}
+if and only if $\beta\le1/3$. Thus a \emph{single} configuration law can
+match the grouped probabilities on \emph{all} closed intervals at once up to
+that cutoff. This is a result for the real points of Section~\ref{sec:real}.
+
+\minor{Why a larger cutoff fails}
+Suppose $\beta>1/3$. Put $c=\max(\ell,1/3)$, $z=\sqrt{c\beta}$,
+$t=\log(\beta/z)$ and $r=e^{-t}$. A uniform upper bound $\eta$ on the
+grouped total variation errors must satisfy
+\begin{equation}\label{groupgap}
+  \eta\ \ge\ \frac{(1-r)\{1-(1+t)r\}}{3}>0 .
+\end{equation}
+Indeed, for small $h>0$ the two disjoint intervals $[c+h,z]$ and
+$[z+h,\beta]$ lie inside $[c+h,\beta]$. The latter contains at most two
+points since $3(c+h)>1$. Hence the sum of the two shorter grouped counts
+is bounded above by the larger grouped count. As in \hyperlink{thm2}{Theorem~2}, the mean
+error is at most $2\eta$ per interval. Thus
+\[
+ f\left(\log\frac{z}{c+h}\right)
+ + f\left(\log\frac{\beta}{z+h}\right)
+ - f\left(\log\frac{\beta}{c+h}\right) \le 6\eta .
+\]
+Let $h\downarrow0$ in this deterministic inequality. The limit on the left
+is $2f(t)-f(2t)=2(1-r)\{1-(1+t)r\}$. This proves \eqref{groupgap}
+without assuming that the random set avoids the splitting point.
+
+\newpage
+\minor{Construction for $\beta\le1/3$}
+For $z=(u,v)\in(0,1)^2$ define $Rz=(v,1-u)$ and $g(z)=-\log u$.
+The rotation $R$ preserves area and $R^4$ is the identity. Give
+\[
+ \mathcal D=\{(z,w):z\in(0,1)^2,\ 0\le w<g(z)\}
+\]
+ordinary volume. This is a probability measure because
+$\int_0^1-\log u\,du=1$. Choose $(z,w)$ with this law and put
+\[
+ T_0=w,\qquad T_{i+1}=T_i+g(R^{i+1}z),\qquad x_i=\beta e^{-T_i}.
+\]
+Keep the $x_i$ that are at least $\ell$. Each gap is positive and any
+three consecutive gaps sum to at least one, since
+$-\log u-\log(1-u)\ge1$. Thus the set is finite, with a bound on its size depending only on $\ell,\beta$.
+
+\minor{The sum of the points}
+The ratios $x_{i+1}/x_i$ cycle through $v,1-u,1-v,u$. Starting at any
+phase they have the form $r,s,1-r,1-s$ repeated. The sum of the successive
+products, including the empty product, is
+\[
+  \frac{1+r+rs+rs(1-r)}{1-rs(1-r)(1-s)}\le3.
+\]
+To see this, three times the denominator minus the numerator equals
+\[
+ (1-r)(2-r)+r(1-s)\{2-r-3s(1-r)\}.
+\]
+As the term in braces is at least $-(1-r)$, the expression is at
+least $(1-r)(2-r-r(1-s))\ge0$.
+Since $x_0\le\beta\le1/3$, even the untruncated sum is at most one.
+
+\minor{Invariance under a change of origin}
+In the time coordinate, a closed interval $[a,b]$ becomes $[t,t+L]$ for
+$t=\log(\beta/b)\ge0$ and $L=\log(b/a)>0$. Truncation does not affect
+the count there. Let $n$ be the least index with $T_n\ge t$. The state
+$(R^nz,T_n-t)$ has the same law on $\mathcal D$ as $(z,w)$.
+Indeed, on each piece with $n$ fixed we apply
+$(z,w)\mapsto(Rz,w+g(Rz))$ $n$ times and subtract $t$ from the last coordinate. Each operation preserves volume on the whole square times
+the real line. The images of the pieces selected by $n$ partition $\mathcal D$.
+For a given $(z',w')\in\mathcal D$ start with $(y,v)=(z',w'+t)$ and
+replace $(y,v)$ by $(R^{-1}y,v-g(y))$ while $v\ge g(y)$. The backward
+gaps again diverge in sum, so we stop in $\mathcal D$. This gives the
+unique preimage. Summing the volumes over the pieces proves invariance.
+
+\minor{The three probabilities}
+It now suffices to start at time zero. With $x_+=\max(x,0)$, integration
+over $w$ gives
+\[
+   \prob(N=0)=\int_0^1(-\log u-L)_+\,du=e^{-L}.
+\]
+At least two points arrive by time $L$ precisely when $w-\log v\le L$. Thus
+\begin{align*}
+ \prob(N\ge2)
+ &=\int_0^1\int_0^1\min\{-\log u,(L+\log v)_+\}\,du\,dv\\
+ &=\int_{e^{-L}}^1(1-e^{-L}/v)\,dv=1-(1+L)e^{-L}.
+\end{align*}
+The second equality uses $\int_0^1\min(-\log u,y)\,du=1-e^{-y}$
+for $y\ge0$. This gives \eqref{cells} and completes the proof.\End
+
+The gaps repeat every four steps and are dependent. On any $[a,b]$ with
+$a<b$ the full count is bounded by $\lfloor1/a\rfloor$, while a Poisson
+variable of mean $\log(b/a)$ exceeds this bound with positive probability.
+
+\newpage
+\section{Choosing the interval from the factors}\label{sec:select}
+In \hyperlink{thm1}{Theorem~1}(i) the same two endpoints work for a whole block. In part
+(ii) we used powers of $M_p$ with fixed exponents. If we allow arbitrary
+functions of $p$, we can also use its value to find the prime divisors of
+$M_p$ and then choose the interval. This gives a counterexample even when
+the endpoints are bounded by powers of $p$ and the mean is fixed.
+
+\lead{\thmtitle{9}}Fix $s>0$ and $\gamma=e^s$. There are functions $A(p),B(p)$
+such that for all large prime exponents
+\[
+        p^2\le A<B=A^\gamma\le (2p^{2\gamma})^\gamma,\qquad
+        \ls(A,B)=s,\qquad \divs(A,B)\ne1 .
+\]
+Consequently $B/A\to\infty$, $\log B=o(p)$ and \eqref{range} holds.
+The total variation error is at least $se^{-s}$ under \emph{every} choice
+of weights on these exponents. This includes uniform sampling of every
+prime in $(X,2X]$.
+
+\pf Consider any finite set of points, a starting value $L>1$
+and an ceiling $U>L^{\gamma^2}$. Among closed windows
+$[A,A^\gamma]$ with $A\ge L$ and $A^\gamma\le U$, some window has a count
+different from one. First try $[L,L^\gamma]$. If it contains exactly one
+point $q$, try $[q,q^\gamma]$. If that also contains just one point, it is
+$q$. Slide the lower endpoint slightly to the right of $q$ while retaining
+the rule $B=A^\gamma$. There is room because $q^\gamma\le L^{\gamma^2}<U$.
+Finiteness and continuity ensure that the right endpoint admits no new
+point for a sufficiently small move. The resulting window is empty.
+
+This ceiling condition is sharp for arbitrary finite point sets. When
+$U\le L^{\gamma^2}$ every allowed window contains $L^\gamma$, so the set
+$\{L^\gamma\}$ defeats the selection claim. Applied to the prime divisors
+of $M_p$ with $L=p^2$ and $U=(2p^{2\gamma})^\gamma$, the rule gives the
+displayed bounds and $B/A\ge p^{2(\gamma-1)}$. The missing singleton has
+Poisson probability $se^{-s}$.\End
+
+\minor{A concrete example}
+For $s=\log 2$ first take $[p^2,p^4]$. Keep it if the count differs from
+one. Otherwise let $q$ be the unique prime divisor in this interval and
+try $[q,q^2]$. Again keep the interval if the count differs from one.
+If both counts equal one, take
+\[
+             \big[\sqrt{q^2+1/2},\, q^2+1/2\big].
+\]
+The new interval contains no prime factor, and its upper endpoint is the
+square of its lower endpoint. This makes the predicted probability of one
+equal to $(\log 2)/2$, whereas the selected count never equals one.
+
+The argument leaves open what happens if one always uses $[p^2,p^4]$.
+
+\minor{A criterion for all choices of endpoints}
+Let $U$ and the law of $p$ be as in Section~\ref{sec:real}, with \emph{all} functions
+of $p$ and the stage allowed. Define
+\[
+   \Lambda=\log\frac{\log U}{\log(2p)},\qquad
+   H=\{\text{some prime divisor of }M_p\text{ is at most } U\}.
+\]
+\lead{\thmtitle{10}}For the actual divisor counts the following are equivalent.
+\begin{enumerate}
+\setlength{\itemsep}{3pt}\setlength{\topsep}{3pt}
+\item Every admissible rule has vanishing total variation error against its
+mixture of predicted Poisson laws.
+\item Every admissible rule has vanishing absolute error for the probability
+of \emph{zero} divisors.
+\item $\Lambda\to0$ in probability and $\prob(H)\to0$.
+\end{enumerate}
+In particular the universal assertion with this endpoint quantifier can
+only hold when both laws concentrate at zero.
+
+\pf Clearly (i) implies (ii). To prove (ii) $\Rightarrow$ (iii), fix $t>0$ and put $\gamma=e^{t/2}$. On $F=\{\Lambda\ge t\}$
+we can use the adjacent intervals $I,J$ and their union $K$ given by
+\[
+    I=[2p,(2p)^\gamma],\qquad
+    J=[(2p)^\gamma,(2p)^{\gamma^2}],\qquad K=I\cup J .
+\]
+Use one further rule $R$ which selects $I$ if $I$ is empty of prime
+divisors and selects $J$ otherwise. This choice uses only one bit about
+the factors. Off $F$ use $[3/2,2p]$ for all four rules. In either case
+the endpoint ratios tend to infinity in probability.
+
+The void events for $K$ and $R$ are respectively the intersection and
+the union of the void events for $I,J$. Thus the signed sum of actual
+void probabilities, with signs $+,+,-,-$, is exactly zero. The same
+sum for the four predictions is
+\[
+                    \prob(F)(e^{-t/2}-e^{-t}).
+\]
+In particular at least one absolute error is at least a quarter of this
+quantity. If all errors vanish, then $\prob(F)\to0$. This holds for
+every $t>0$, proving the first condition in statement (iii).
+
+For $[3/2,U]$ the actual nonzero probability is $\prob(H)$ and its
+prediction is $\E(1-e^{-\Lambda})\to0$ by boundedness. Statement (ii) gives
+$\prob(H)\to0$. Conversely, in any admissible interval the observed
+nonzero probability is at most $\prob(H)$ and the predicted one is at
+most $\E(1-e^{-\Lambda})$. Their sum bounds total variation by comparison
+with the point mass at zero. This proves statement (i), uniformly over
+the allowed choices.\End
+
+\hyperlink{thm3}{Theorem~3} fixes one conditional law before any endpoint rule is chosen.
+The rule cannot observe the realized configuration. In \hyperlink{thm10}{Theorem~10} the rule
+can use the actual divisors determined by $p$.
+
+\section{A growing family of disjoint intervals}\label{sec:joint}
+Suppose instead that the intervals are fixed in advance and are common to
+all the primes in $(X,2X]$. One can ask whether the counts in disjoint
+intervals behave like independent Poisson variables. If we allow the
+number of intervals to grow, there need not be enough prime exponents
+to realize even a small part of the predicted distribution.
+
+\lead{\thmtitle{11}}Put $X=2^{5n}$ and define
+\[
+ L_i=X^{2^{i+1}},\qquad I_i=(L_i,L_{i+1}],\qquad 0\le i<4n .
+\]
+Each window satisfies \eqref{range} for all sufficiently large $n$, with
+$\ls=\log 2$ exactly. The largest upper endpoint has logarithm $o(X)$.
+
+In each window record $0$, $1$ or $2$ according as the count is zero, one,
+or at least two. Let $P_n$ be the law of this vector and $Q_n$ the joint law
+obtained by grouping $4n$ independent $\Po(\log 2)$ counts in the same way.
+For \emph{any} weights on the prime exponents in the block,
+\[
+           \TV(P_n,Q_n)\ \ge\ 1-\left(\frac{512}{625}\right)^{n/2}
+                      \ \longrightarrow\ 1 .
+\]
+The same bound holds before grouping, since every event of the grouped
+counts pulls back to an event of the exact counts.
+
+\pf All endpoints are composite, so using closed windows gives
+the same counts. For large $n$, $L_0=X^2>2p$, $L_{i+1}=L_i^2$ and
+$L_{i+1}/L_i\ge X^2$. The remaining size conditions follow from
+\[
+      \frac{\log L_{4n}}X
+       =\frac{2^{4n+1}\cdot 5n\log 2}{2^{5n}}
+       =\frac{10 n\log 2}{2^n}\longrightarrow0 .
+\]
+The three proposed probabilities in one window are
+\[
+       w_0=\tfrac12,\qquad w_1=\tfrac12\log 2,\qquad
+       w_2=\tfrac12(1-\log 2).
+\]
+The sum of their squares is less than $2/5$, using $0.69<\log 2<0.70$.
+
+Let $S_n$ be the set of vectors realized by at least one exponent in the
+block. There are at most $X$ integers available, so $|S_n|\le X$ and
+$P_n(S_n)=1$. Under independence the probability of a vector $v$ is
+$\prod_i w_{v_i}$. Cauchy--Schwarz gives
+\[
+ \begin{aligned}
+ Q_n(S_n)^2
+ &\le |S_n|\sum_{v\in\{0,1,2\}^{4n}} Q_n\{v\}^2
+   = |S_n|\left(\sum_{j=0}^2 w_j^2\right)^{4n}\\
+ &\le 2^{5n}(2/5)^{4n}=(512/625)^n.
+ \end{aligned}
+\]
+Testing $S_n$ proves the assertion.\End
+
+The argument uses only the number of possible exponents. It leaves open
+the joint limit for any fixed number of the intervals.
+
+\section{A question for a single interval}
+Take the first interval of Section~\ref{sec:joint} and now let $X$ run through
+all large integers. Since $X^2$ is composite, we may include the lower
+endpoint. We have $\ls(X^2,X^4)=\log 2$. Is it true that
+\[
+  \frac{\#\{X<p\le 2X:p\text{ prime},\ \divs(X^2,X^4)=0\}}
+       {\pi(2X)-\pi(X)}\longrightarrow\frac12\,?
+\]
+Here $\pi(x)$ is the number of primes up to $x$. The upper bound $\lfloor\log M_p/(2\log X)\rfloor$ tends to infinity uniformly, so the Poisson probability it excludes tends to zero. The
+example of Section~\ref{sec:jump} has a mean tending to zero, and
+Section~\ref{sec:slow} rules out a common rate without ruling out
+convergence for any particular interval. The selection in Section~\ref{sec:select} depends on which
+divisors occur. None of these arguments decides the question.
+
+\lead{Formal proof}For the prime number theorem, including its form for
+arithmetic progressions, we use the formalization of Balderas et al.\
+\cite{pnt} in mathlib.
+
+\lead{Use of AI tools}The research, the programs and a draft of this paper were developed
+with the assistance of AI models. The main AI contributions to the proof came from
+GPT-6.3 Astra. The author is responsible for the content.
+
+\begingroup
+\small
+\pdfbookmark[1]{References}{biblio}
+\begin{thebibliography}{6}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{pnt}J.~F.~A. Balderas, V.~Beffara, A.~Kontorovich, T.~Tao,
+R.~Van de Velde, A.~Mellendijk and A.~Irving,
+\href{https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/WeakPNT.lean}{\emph{The weak prime number theorem}},
+mathlib, \texttt{WeakPNT.lean}, revision \texttt{fc4f59e577fe} (2026).
+\bibitem{davenport}H.~Davenport, \paper{10.1007/978-1-4757-5927-3}{Multiplicative
+Number Theory}, 2nd ed., revised by H.~L. Montgomery, Graduate Texts in
+Mathematics \textbf{74}, Springer, New York, 1980.
+\bibitem{ford}K.~Ford, \paper{10.1017/S0305004121000499}{Joint Poisson
+distribution of prime factors in sets}, Math. Proc. Cambridge Philos.
+Soc. \textbf{173} (2022), 189--200.
+\bibitem{gillies}D.~B. Gillies, \paper{10.1090/S0025-5718-1964-0159774-6}{Three new
+Mersenne primes and a statistical theory}, Math. Comp. \textbf{18}
+(1964), 93--97.
+\bibitem{last}G.~Last and M.~Penrose, \paper{10.1017/9781316104477}{Lectures on
+the Poisson Process}, Institute of Mathematical Statistics Textbooks
+\textbf{7}, Cambridge University Press, Cambridge, 2017.
+\bibitem{wagstaff}S.~S. Wagstaff, Jr., \paper{10.1090/S0025-5718-1983-0679454-X}{Divisors
+of Mersenne numbers}, Math. Comp. \textbf{40} (1983), 385--397.
+\end{thebibliography}
+\endgroup
+\end{document}

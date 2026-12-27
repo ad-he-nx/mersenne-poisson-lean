@@ -1,34 +1,14 @@
-name = "MersennePoisson"
+name = "gillies"
 version = "1.0.0"
-defaultTargets = ["FactorWindows", "SieveLimit", "Challenge", "Solution"]
+defaultTargets = ["Gillies","Challenge","Solution"]
 
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "v4.36.0"
-
-[[require]]
-name = "TauCeti"
-git = "https://github.com/TauCetiProject/TauCeti"
-rev = "v4.36.0"
-
-# The imported PaperLib modules retain the upstream elaboration options.
-[[lean_lib]]
-name = "PaperLib"
-roots = []
-globs = ["PaperLib.+"]
-leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3, pp.unicode.fun = true }
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
-name = "FactorWindows"
-
-[[lean_lib]]
-name = "ElkiesPrimeSums"
-roots = []
-globs = ["Papers.arxiv_2311_17231.+"]
-
-[[lean_lib]]
-name = "SieveLimit"
+name = "Gillies"
 
 [[lean_lib]]
 name = "Challenge"

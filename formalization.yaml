@@ -1,228 +1,164 @@
 version: v0.4
 project:
-  name: Limits of Gillies’ Poisson model for prime factors of Mersenne numbers
+  name: A counterexample to Gillies’ Poisson law for prime factors of Mersenne numbers
   authors:
-    - Adam Henriksson
+  - Adam Henriksson
   responsible_maintainers:
-    - Adam Henriksson
+  - Adam Henriksson
   license: CC-BY-4.0
-  description: Two families of intervals below the square root of a Mersenne number disprove the
-    full-range Poisson prediction for distinct prime divisors. Their total variation distances from
-    the predicted laws exceed 1/300 and 3/500. Under rational abc a logarithmic mass test separates
-    the arithmetic and model laws. Under GRH for Dirichlet L-functions, joint counts of sieve candidates
-    converge in total variation to independent Poisson laws.
+  description: Common intervals for all prime exponents in a proportional block exclude a fixed positive
+    Poisson tail at every prescribed positive mean. A second construction allows the endpoints to depend
+    on the sampled exponent. When the mean tends to zero, a different family gives a positive lower bound
+    for the limit superior of the relative error.
 classification:
   arxiv:
-    - math.NT
-    - math.PR
+  - math.NT
+  - math.PR
   msc2020:
-    - 11N60
-    - 11N35
-    - 11N13
-    - 60F05
-    - 68V20
+  - 11N60
+  - 11N37
+  - 60F05
+  - 68V20
 sources:
-  - type: paper
-    title: Limits of Gillies’ Poisson model for prime factors of Mersenne numbers
-    authors:
-      - Adam Henriksson
-    location: v2, 26 Dec 2026, paper/Mersenne-Prime-Factors.pdf
-    relationship: formalizes
-    note: The PDF and LaTeX source in paper/ are the copies in Mersenne-Prime-Factors-Lean.zip.
-    id: https://zenodo.org/records/25649936
-  - type: paper
-    title: Three new Mersenne primes and a statistical theory
-    authors:
-      - Donald B. Gillies
-    id: https://doi.org/10.2307/2003409
-    relationship: background
-    note: The Poisson prediction for the number of Mersenne prime divisors in an interval.
-  - type: paper
-    title: Divisors of Mersenne numbers
-    authors:
-      - Samuel S. Wagstaff, Jr.
-    id: https://doi.org/10.1090/S0025-5718-1983-0679454-X
-    relationship: background
-    note: The range of the prediction and the small-factor question, pages 385 and 390.
-  - type: paper
-    title: The counting function for Elkies primes
-    authors:
-      - Meher Elijah Lippmann
-      - Kevin J. McGown
-    id: https://doi.org/10.1016/j.jnt.2024.12.009
-    relationship: background
-    note: The character estimate used to sample prime exponents.
-  - type: software
-    title: Formalization of The counting function for Elkies primes
-    authors:
-      - Google DeepMind
-    id: https://github.com/google-deepmind/formal-papers-2023/tree/757f8f1280e364a93317eb28f361555e720e9dca/arxiv/2311.17231
-    relationship: background
-    note: Two upstream modules provide the conditional character bound. The original source notices
-      and license are preserved.
-  - type: software
-    title: PaperLib
-    authors:
-      - Google DeepMind
-    id: https://github.com/google-deepmind/formal-papers/tree/73c76b4ba5589d4214cc55baeacc7d3984d29c86/PaperLib
-    relationship: background
-    note: The 97 modules in PaperLib/ are unmodified copies from this revision. They provide the
-      conditional von Koch estimate, Dirichlet GRH and the cyclotomic implication. The Apache 2.0
-      license is included in PaperLib/LICENSE.
-  - type: paper
-    title: Mersenne factor counts
-    authors:
-      - Adam Henriksson
-    id: https://zenodo.org/records/24965077
-    relationship: background
-    note: v1, 8 Dec 2026. The first family of intervals disproves Gillies’ full-range Poisson prediction.
-      The total variation distance exceeds 1/300.
-  - type: paper
-    title: Mersenne factor windows
-    authors:
-      - Adam Henriksson
-    id: https://zenodo.org/records/24972724
-    relationship: background
-    note: Companion preprint, 8 Dec 2026. The second family gives a total variation distance above
-      3/500. At least one of six probability errors exceeds 1/2000.
-  - type: preprint and software
-    title: Prime factors of Mersenne numbers (two preprints and Lean proofs)
-    authors:
-      - Adam Henriksson
-    id: https://zenodo.org/records/25041724
-    relationship: background
-    note: First Lean proofs, 10 Dec 2026. Both revised preprints with complete Lean proofs of the
-      two counterexamples.
+- type: paper
+  title: A counterexample to Gillies’ Poisson law for prime factors of Mersenne numbers
+  authors:
+  - Adam Henriksson
+  id: https://zenodo.org/records/25670110
+  location: v3, 26 December 2026, paper/Gillies.pdf
+  relationship: formalizes
+  note: The PDF and LaTeX source are unchanged from the v3 archive.
+- type: paper
+  title: Three new Mersenne primes and a statistical theory
+  authors:
+  - Donald B. Gillies
+  id: https://doi.org/10.2307/2003409
+  relationship: background
+  note: The Poisson prediction for the number of Mersenne prime divisors in an interval.
+- type: paper
+  title: Divisors of Mersenne numbers
+  authors:
+  - Samuel S. Wagstaff, Jr.
+  id: https://doi.org/10.1090/S0025-5718-1983-0679454-X
+  relationship: background
+  note: The range of the prediction and the small-factor question, pages 385 and 390.
+- type: paper
+  title: Mersenne factor counts
+  authors:
+  - Adam Henriksson
+  id: https://zenodo.org/records/24965077
+  relationship: background
+  note: v1, 8 Dec 2026. The first family of intervals disproves Gillies’ full-range Poisson prediction.
+    The total variation distance exceeds 1/300.
+- type: paper
+  title: Mersenne factor windows
+  authors:
+  - Adam Henriksson
+  id: https://zenodo.org/records/24972724
+  relationship: background
+  note: Companion preprint, 8 Dec 2026. The second family gives a total variation distance above 3/500.
+    At least one of six probability errors exceeds 1/2000.
+- type: preprint and software
+  title: Prime factors of Mersenne numbers (two preprints and Lean proofs)
+  authors:
+  - Adam Henriksson
+  id: https://zenodo.org/records/25041724
+  relationship: background
+  note: First Lean proofs, 10 Dec 2026. Both revised preprints with complete Lean proofs of the two counterexamples.
+- type: paper
+  title: Limits of Gillies’ Poisson model for prime factors of Mersenne numbers
+  authors:
+  - Adam Henriksson
+  id: https://zenodo.org/records/25649936
+  relationship: background
+  note: v2, 26 December 2026.
 status:
-  scope: Theorem 1 covers both counterexamples and the split into two subintervals. Theorem 2 assumes
-    rational abc for the arithmetic separation. Its numerical lower bounds for the model are unconditional.
-    Theorem 3 assumes GRH for Dirichlet L-functions. The maximum-gap identity in Proposition 4 is
-    unconditional.
+  scope: The dyadic example, both constructions in Theorem 1 and the relative error bounds in Theorem
+    4 are unconditional. The comparison includes the numerical consequence for the dyadic block and the
+    limit as the dilation decreases to one.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+  - propext
+  - Classical.choice
+  - Quot.sound
   main_results:
-    - declaration: Gillies.two_blocks
-      file: Solution.lean
-      comparator_config: comparator.json
-    - declaration: Gillies.first_distance
-      file: Solution.lean
-      comparator_config: comparator.json
-    - declaration: Gillies.second_distance
-      file: Solution.lean
-      comparator_config: comparator.json
-    - declaration: Gillies.six_errors
-      file: Solution.lean
-      comparator_config: comparator.json
-    - declaration: Gillies.first_no_weak_limit
-      file: Solution.lean
-      comparator_config: comparator.json
-    - declaration: Gillies.second_no_weak_limit
-      file: Solution.lean
-      comparator_config: comparator.json
-    - declaration: Gillies.mass_separation
-      file: Solution.lean
-      comparator_config: comparator.json
-    - declaration: Gillies.mass_at_two_fifths
-      file: Solution.lean
-      comparator_config: comparator.json
-    - declaration: Gillies.model_lower_bounds
-      file: Solution.lean
-      comparator_config: comparator.json
-    - declaration: Gillies.sieve_poisson_limit
-      file: Solution.lean
-      comparator_config: comparator.json
-    - declaration: Gillies.maximum_gap
-      file: Solution.lean
-      comparator_config: comparator.json
+  - declaration: Gillies.dyadic_window
+    file: Solution.lean
+    comparator_config: comparator.json
+  - declaration: Gillies.common_windows
+    file: Solution.lean
+    comparator_config: comparator.json
+  - declaration: Gillies.exponent_windows
+    file: Solution.lean
+    comparator_config: comparator.json
+  - declaration: Gillies.relative_error
+    file: Solution.lean
+    comparator_config: comparator.json
+  - declaration: Gillies.dyadic_relative_error
+    file: Solution.lean
+    comparator_config: comparator.json
+  - declaration: Gillies.bound_limit
+    file: Solution.lean
+    comparator_config: comparator.json
 automation:
   methods:
-    - method: agent
-      models:
-        - GPT-6.2 Astra
-      tool_setup: Mathematical development, Lean formalization, programming and drafting as described
-        in the preprint.
-    - method: agent
-      models:
-        - GPT-6
-      framework: OpenAI Codex
-      tool_setup: Lean 4, Lake, Mathlib, Comparator, Python and XeLaTeX for preparation and verification.
-  notes: AI tools assisted with research, programming, writing and formalization. GPT-6.2 Astra
-    was the principal AI tool used in developing the proofs. OpenAI Codex (GPT-6) prepared the comparison,
-    checked the theorem statements against the preprint and ran the local tests.
+  - method: agent
+    models:
+    - GPT-6.3 Astra
+    tool_setup: Mathematical development, formalization, programming and drafting as described in the
+      preprint.
+  - method: agent
+    models:
+    - GPT-6
+    framework: OpenAI Codex
+    tool_setup: Lean 4, Lake, Mathlib and Python for statement preparation and build checks.
+  notes: AI tools assisted with research, formalization, programming and writing. The preprint identifies
+    GPT-6.3 Astra as the main AI contributor to the proof. OpenAI Codex (GPT-6) prepared the Palomar
+    comparison.
 alignment:
   statements:
-    - source: Theorem 1
-      lean: Gillies.two_blocks
-      module: Solution
-      status: proved
-      note: Both samples grow and satisfy the interval and mean conditions. In each, the probability
-        of exactly three divisors fails to converge to the prediction.
-    - source: Theorem 1, first block
-      lean: Gillies.first_distance
-      module: Solution
-      status: proved
-      note: The total variation distance exceeds 1/300 for arbitrary weights.
-    - source: Theorem 1, second block
-      lean: Gillies.second_distance
-      module: Solution
-      status: proved
-      note: The total variation distance exceeds 3/500 for arbitrary weights.
-    - source: Theorem 1, equation (2)
-      lean: Gillies.six_errors
-      module: Solution
-      status: proved
-      note: After splitting the interval at $2^{30m}$, the largest of the six absolute errors is
-        at least (1 − 5 log(6/5))/162 and exceeds 1/2000.
-    - source: Theorem 1, first block
-      lean: Gillies.first_no_weak_limit
-      module: Solution
-      status: proved
-      note: Weak convergence to the predicted Poisson law fails for every sequence of weights.
-    - source: Theorem 1, second block
-      lean: Gillies.second_no_weak_limit
-      module: Solution
-      status: proved
-      note: The same failure of weak convergence holds for the second family.
-    - source: Theorem 2
-      lean: Gillies.mass_separation
-      module: Solution
-      status: proved
-      note: Rational abc gives separation by a continuous test for every 0 < β < 1/2, including
-        the model conditioned on total mass at most one.
-    - source: Theorem 2, β = 2/5
-      lean: Gillies.mass_at_two_fifths
-      module: Solution
-      status: proved
-      note: Under rational abc the explicit test separates the laws for every threshold below 1/2304.
-    - source: Theorem 2, β = 2/5
-      lean: Gillies.model_lower_bounds
-      module: Solution
-      status: proved
-      note: Both model expectations have lower limit at least 1/2304, unconditionally.
-    - source: Theorem 3
-      lean: Gillies.sieve_poisson_limit
-      module: Solution
-      status: proved
-      note: Under Dirichlet GRH, the joint law of retained counts in disjoint rescaled intervals
-        converges in total variation to a product of Poisson laws.
-    - source: Proposition 4
-      lean: Gillies.maximum_gap
-      module: Solution
-      status: proved
-      note: For every positive odd modulus Q the maximum exclusion length equals half the largest
-        gap between reduced residues modulo 2Q, minus one.
+  - source: Abstract and Section 2
+    lean: Gillies.dyadic_window
+    module: Solution
+    status: proved
+    note: For every sufficiently large X, each prime in (X, 2X] has predicted mean log 2 and fewer than
+      eight distinct factors in the stated interval.
+  - source: Theorem 1(i)
+    lean: Gillies.common_windows
+    module: Solution
+    status: proved
+    note: One common window has the prescribed mean for the whole block. The lower bound in total variation
+      is the positive Poisson tail beyond the product bound and is uniform in the sampling weights.
+  - source: Theorem 1(ii)
+    lean: Gillies.exponent_windows
+    module: Solution
+    status: proved
+    note: One exponent-dependent rule gives a missing tail, a lower bound in total variation and failure
+      of weak convergence for every sampling law escaping to infinity in probability.
+  - source: Theorem 4, equation (5)
+    lean: Gillies.relative_error
+    module: Solution
+    status: proved
+    note: For 1 < r < 3 the predicted total grows, both means vanish and the limit superior of the relative
+      error is at least the stated positive constant.
+  - source: Abstract and Theorem 4, r = 2
+    lean: Gillies.dyadic_relative_error
+    module: Solution
+    status: proved
+    note: The relative error exceeds 0.397 infinitely often.
+  - source: Theorem 4, limit as r decreases to one
+    lean: Gillies.bound_limit
+    module: Solution
+    status: proved
+    note: The lower bound tends to one.
 fidelity:
-  divergences: Theorem 3 counts sieve candidates. A surviving value 2kp + 1 can be composite. The
-    comparison uses hypothesis D from Section 5. The proof files also derive the result from hypothesis
-    E on Dedekind zeta functions. The general size, sharpness and relative-mean arguments in Section
-    3 and the covering estimate in Section 6 are written proofs. The finite computations in Section
-    7 have separate arithmetic checks. The two main proof files were converted to explicit Lean
-    modules with public imports and exposed definitions. The required PaperLib sources are included
-    directly. The Lean, Mathlib and Tau Ceti revisions are unchanged.
+  divergences: The original Gillies library and its pins are unchanged. The comparison expresses the
+    conclusions using explicit definitions of the count, mean, windows and total variation. The two forms
+    of Theorem 1 allow any upper exponent in the stated open range. The numerical inequality follows
+    from the exact bound in Theorem 4 and explicit logarithm bounds. The other results in the library
+    are outside the six comparison targets.
 review:
   status: unchecked
-  notes: The preprint has not undergone peer review. The README describes local proof checks.
+  notes: The preprint has not undergone peer review. Automated checks concern the formal statements listed
+    above.

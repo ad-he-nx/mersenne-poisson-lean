@@ -3,18 +3,6 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
-      "url": "https://github.com/TauCetiProject/TauCeti",
-      "type": "git",
-      "subDir": null,
-      "scope": "",
-      "rev": "d91980bdc255e6e50506be147ad9bcb88eb9fcc0",
-      "name": "TauCeti",
-      "manifestFile": "lake-manifest.json",
-      "inputRev": "v4.36.0",
-      "inherited": false,
-      "configFile": "lakefile.toml"
-    },
-    {
       "url": "https://github.com/leanprover-community/mathlib4",
       "type": "git",
       "subDir": null,
@@ -22,7 +10,7 @@
       "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "name": "mathlib",
       "manifestFile": "lake-manifest.json",
-      "inputRev": "v4.36.0",
+      "inputRev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "inherited": false,
       "configFile": "lakefile.lean"
     },
@@ -123,7 +111,7 @@
       "configFile": "lakefile.toml"
     }
   ],
-  "name": "MersennePoisson",
+  "name": "gillies",
   "lakeDir": ".lake",
   "fixedToolchain": false
 }

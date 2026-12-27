@@ -1,96 +1,154 @@
 module
 
-public import SieveLimit
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.LSeries.WeakPNT
+public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.MeasureTheory.Measure.Portmanteau
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Tactic
+public import Gillies
 
 @[expose] public section
 
-open Filter Set ProbabilityTheory MeasureTheory PrimeFactorWindows
-open scoped Topology NNReal
-open PrimeFactorWindows.Extensions hiding rate
+open Filter MeasureTheory ProbabilityTheory
+open scoped Topology
+noncomputable section
 
 namespace Gillies
 
-/-- Hypothesis D in Section 5. Every zero of a Dirichlet L-function
-in the open critical strip has real part one half. -/
-def DirichletGRH : Prop :=
-  ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ),
-    0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / ((2 : ℕ) : ℝ)
+/-- Distinct prime divisors of 2^p − 1 in the closed interval [A,B]. -/
+def count (A B : ℝ) (p : ℕ) : ℕ :=
+  ((mersenne p).primeFactors.filter fun q : ℕ => A ≤ (q : ℝ) ∧ (q : ℝ) ≤ B).card
 
-/-- Theorem 1. Both growing blocks meet the endpoint conditions and violate the Poisson prediction. -/
-theorem two_blocks :
-    Witness (primeBlock 31 32 0) (endpoint 11) (endpoint 15) (rate 11 15) ∧
-    Witness (primeBlock 72 75 1) (endpoint 25) (endpoint 36) (rate 25 36) :=
-  ⟨first_block, second_block⟩
+def mean (p : ℕ) (A B : ℝ) : ℝ :=
+  Real.log (Real.log B / Real.log (max A (2 * (p : ℝ))))
 
-/-- Theorem 1. Distance bound in the first block for any probability weights. -/
-theorem first_distance {m : ℕ} (hm : 0 < m) {w : ℕ → ℝ}
-    (hw : Weights (primeBlock 31 32 0 m) w) :
-    (1 : ℝ) / 300 < tv (primeBlock 31 32 0 m) w (countAt (endpoint 11 m) (endpoint 15 m)) (rate 11 15) :=
-  first_tv_for_all_weights hm hw
+def block (c C : ℝ) (X : ℕ) : Finset ℕ :=
+  (Finset.range (⌊C * X⌋₊ + 1)).filter fun p : ℕ =>
+    p.Prime ∧ c * X < (p : ℝ) ∧ (p : ℝ) ≤ C * X
 
-/-- Theorem 1. Distance bound in the second block for any probability weights. -/
-theorem second_distance {m : ℕ} (hm : 0 < m) {w : ℕ → ℝ}
-    (hw : Weights (primeBlock 72 75 1 m) w) :
-    (3 : ℝ) / 500 < tv (primeBlock 72 75 1 m) w (countAt (endpoint 25 m) (endpoint 36 m)) (rate 25 36) :=
-  second_tv_for_all_weights hm hw
+def tv (μ ν : ProbabilityMeasure ℕ) : ℝ :=
+  sSup (Set.range fun E : Set ℕ => |(μ : Measure ℕ).real E - (ν : Measure ℕ).real E|)
 
-/-- Equation (2). The errors for zero and one cannot all be small. -/
-theorem six_errors {m : ℕ} (hm : 0 < m) {w : ℕ → ℝ}
-    (hw : Weights (primeBlock 72 75 1 m) w) :
-    (∀ ε : ℝ, SixErrorsWithin m w ε → (1 - 5 * Real.log (6 / 5)) / 162 ≤ ε) ∧
-    ¬ SixErrorsWithin m w (1/2000) :=
-  ⟨fun _ h => second_six_error_lower_bound hm hw h, second_six_probability_errors hm hw⟩
+def endpoint (a : ℝ) (X : ℕ) : ℝ := (2 : ℝ) ^ (a * X)
 
-/-- Theorem 1. Weak convergence fails for arbitrary weights on the first block. -/
-theorem first_no_weak_limit {μ : ℕ → ProbabilityMeasure ℕ}
-    (h : ∀ᶠ m in atTop, ∃ w, Weights (primeBlock 31 32 0 m) w ∧
-      (μ m : Measure ℕ) = atomicMeasure (primeBlock 31 32 0 m) w
-        (countAt (endpoint 11 m) (endpoint 15 m))) :
-    ¬ Tendsto μ atTop (𝓝 (poissonMeasure (rate 11 15)).toProbabilityMeasure) := by
-  apply first_weighted_no_weak_limit
-  filter_upwards [h] with m hm
-  obtain ⟨w, hw, he⟩ := hm
-  exact ⟨w, hw, Subtype.ext he⟩
+def power (a : ℝ) (p : ℕ) : ℝ := (mersenne p : ℝ) ^ a
 
-/-- Theorem 1. Weak convergence fails for arbitrary weights on the second block. -/
-theorem second_no_weak_limit {μ : ℕ → ProbabilityMeasure ℕ}
-    (h : ∀ᶠ m in atTop, ∃ w, Weights (primeBlock 72 75 1 m) w ∧
-      (μ m : Measure ℕ) = atomicMeasure (primeBlock 72 75 1 m) w
-        (countAt (endpoint 25 m) (endpoint 36 m))) :
-    ¬ Tendsto μ atTop (𝓝 (poissonMeasure (rate 25 36)).toProbabilityMeasure) := by
-  apply second_weighted_no_weak_limit
-  filter_upwards [h] with m hm
-  obtain ⟨w, hw, he⟩ := hm
-  exact ⟨w, hw, Subtype.ext he⟩
+def sample (r : ℝ) (u : ℕ) : Finset ℕ := Nat.primesLE ⌊r * u⌋₊ \ Nat.primesLE u
 
-/-- Theorem 2 under rational abc, before and after conditioning. -/
-theorem mass_separation (h : AbcExtension.RationalAbc) {β : ℝ} (hβ : 0 < β) (hh : β < 1/2) :
-    Separates β 0 (generalTest β) :=
-  M130_conditioned h hβ hh
+def upper (r : ℝ) (u : ℕ) : ℝ :=
+  ((⌊(3/r) ^ ⌈Real.logb (3/r) (2 * r * u)⌉₊⌋₊ + 1 : ℕ) : ℝ)
 
-/-- Theorem 2 under rational abc at β = 2/5, for every threshold below 1/2304. -/
-theorem mass_at_two_fifths (h : AbcExtension.RationalAbc) {t : ℝ} (ht : t < 1/2304) : Separates (2/5) t numericalTest :=
-  M130_explicit_threshold h ht
+def observed (r : ℝ) (u : ℕ) : ℝ :=
+  ∑ p ∈ sample r u, (count (Real.sqrt u) (upper r u) p : ℝ)
 
-/-- Theorem 2. Both numerical lower bounds for the model hold unconditionally. -/
-theorem model_lower_bounds (p : ℕ → ℕ) (hp : Tendsto p atTop atTop) :
-    1/2304 ≤ liminf (fun j => (expectations (comparison (p j) (2/5)) numericalTest).1) atTop ∧
-    1/2304 ≤ liminf (fun j => (expectations (comparison (p j) (2/5)) numericalTest).2) atTop :=
-  M130_numerical_liminf p hp
+def predicted (r : ℝ) (u : ℕ) : ℝ :=
+  ∑ p ∈ sample r u, mean p (Real.sqrt u) (upper r u)
 
-/-- Theorem 3. Joint total variation convergence for sieve candidates under Dirichlet GRH. -/
-theorem sieve_poisson_limit {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (h : DirichletGRH) (a b : ι → ℝ)
-    (ha : ∀ i, 0 ≤ a i) (hab : ∀ i, a i < b i)
-    (hd : Pairwise (fun i k => Disjoint (Ioc (a i) (b i)) (Ioc (a k) (b k)))) :
-    Tendsto (fun x : ℝ => (∑' v : ι → ℕ, |jointFrequency (primeSample x)
-      (fun i p => (retainedIndices (outerCut x) p (a i) (b i)).card) v -
-      ∏ i,(poissonMeasure (b i-a i).toNNReal).real {v i}|)/2) atTop (𝓝 0) :=
-  M239_DirichletGRH_totalVariation h a b ha hab hd
+def actualMean (r : ℝ) (u : ℕ) : ℝ := observed r u / (sample r u).card
 
-/-- Proposition 4. Initial exclusion length and the largest gap between reduced residues. -/
-theorem maximum_gap {Q : ℕ} (hQ : 0 < Q) (ho : Odd Q) :
-    sSup (exclusionSet Q hQ) = sSup (gapSet Q hQ)/2-1 :=
-  M239_maximum_gap hQ ho
+def predictedMean (r : ℝ) (u : ℕ) : ℝ := predicted r u / (sample r u).card
+
+def relativeError (r : ℝ) (u : ℕ) : ℝ := |actualMean r u / predictedMean r u - 1|
+
+def bound (r : ℝ) : ℝ :=
+  let h := (r - 1) * Real.log (3 / r)
+  h / (2 * (r - 1 - Real.log r) + h)
+
+/-- The dyadic example in the abstract. -/
+theorem dyadic_window :
+    ∀ᶠ X in atTop, ∀ p ∈ block 1 2 X,
+      let A := endpoint (1/4) X
+      let B := endpoint (1/2) X
+      2 * (p : ℝ) < A ∧ 1 < A ∧ A < B ∧ B < Real.sqrt (mersenne p) ∧
+      mean p A B = Real.log 2 ∧ count A B p < 8 := by
+  filter_upwards [PrimeFactorWindows.Examples.dyadic_geometry] with X h p hp
+  obtain ⟨hl,ha,hb,hc,hm,hd⟩ := h p hp
+  exact ⟨hl, ha, hb, hc, hm.trans (Real.coe_toNNReal _ (Real.log_nonneg one_le_two)), hd⟩
+
+/-- Theorem 1(i). The endpoints and the missing count are fixed before the weights. -/
+theorem common_windows {c C θ b : ℝ} {s : NNReal} (hc : 0 < c) (hC : c < C)
+    (hθ : 0 < θ) (hh : θ ≤ 1/2) (hs : 0 < s) (hb : 0 < b) (hbc : b < c * θ) :
+    let a := b * Real.exp (-(s : ℝ))
+    let A := endpoint a
+    let B := endpoint b
+    let k := ⌈C / a⌉₊
+    Tendsto (fun X => (block c C X).card) atTop atTop ∧
+    Tendsto (fun X => B X / A X) atTop atTop ∧
+    (∀ᶠ X in atTop, ∀ p ∈ block c C X, 1 < A X ∧ A X < B X ∧
+      B X < Real.sqrt (mersenne p) ∧ 2 * (p : ℝ) ≤ B X ∧
+      B X < power θ p ∧ mean p (A X) (B X) = s ∧ count (A X) (B X) p < k) ∧
+    (∀ ε : ℝ, 0 < ε → ∀ᶠ X in atTop, ∀ p ∈ block c C X, B X / power θ p < ε) ∧
+    0 < (poissonMeasure s).real {k} ∧ 0 < (poissonMeasure s).real (Set.Ici k) ∧
+    ∀ᶠ (X : ℕ) in atTop, ∀ μ : ProbabilityMeasure ℕ,
+      (∀ᵐ (p : ℕ) ∂(μ : Measure ℕ), p.Prime ∧ c * X < (p : ℝ) ∧ (p : ℝ) ≤ C * X) →
+      let ν := μ.map (count (A X) (B X))
+      (ν : Measure ℕ).real {k} = 0 ∧ (ν : Measure ℕ).real (Set.Ici k) = 0 ∧
+      (poissonMeasure s).real (Set.Ici k) ≤ tv ν (poissonMeasure s).toProbabilityMeasure := by
+  obtain ⟨hv,he,hcut,hb',hcap,_,hp,ht,hw,_⟩ :=
+    PrimeFactorWindows.Workbook.for_any_b hc hC hθ hh hs hb hbc
+  refine ⟨hv.sample_grows,hv.ratio_grows,?_,hb',hp,ht,?_⟩
+  · filter_upwards [hv.windows,hv.lower,hcut,he,hcap] with X w l d e h p hpx
+    exact ⟨(w p hpx).2.1,(w p hpx).2.2.1,(w p hpx).2.2.2,l p hpx,d p hpx,e p hpx,h p hpx⟩
+  · filter_upwards [hw] with X H μ hμ
+    obtain ⟨hf,hz,htail,hd⟩ := H μ hμ
+    rw [hf] at hd
+    exact ⟨hz,htail,hd⟩
+
+/-- Theorem 1(ii). The exponent tends to infinity in probability. -/
+theorem exponent_windows {θ b : ℝ} {s : NNReal} (hs : 0 < s)
+    (hb : 0 < b) (hbθ : b < θ) (hh : θ ≤ 1/2) :
+    let a := b * Real.exp (-(s : ℝ))
+    let k := ⌊1 / a⌋₊ + 1
+    let D := fun p => count (power a p) (power b p) p
+    (∀ᶠ p in atTop, 1 < power a p ∧ 2 * (p : ℝ) < power a p ∧ power a p < power b p ∧
+      power b p < power θ p ∧ power b p < Real.sqrt (mersenne p) ∧
+      mean p (power a p) (power b p) = (s : ℝ)) ∧
+    Tendsto (fun p => power b p / power a p) atTop atTop ∧
+    Tendsto (fun p => power b p / power θ p) atTop (𝓝 0) ∧
+    (∀ p : ℕ, 1 < p → D p < k) ∧
+    ∀ μ : ℕ → ProbabilityMeasure ℕ,
+      (∀ N : ℕ, Tendsto (fun j => (μ j : Measure ℕ).real (Set.Iio N)) atTop (𝓝 0)) →
+      let ν := fun j => (μ j).map D
+      0 < (poissonMeasure s).real (Set.Ici k) ∧
+      Tendsto (fun j => (ν j : Measure ℕ).real (Set.Ici k)) atTop (𝓝 0) ∧
+      (∀ c : ℝ, c < (poissonMeasure s).real (Set.Ici k) →
+        ∀ᶠ j in atTop, c < tv (ν j) (poissonMeasure s).toProbabilityMeasure) ∧
+      ¬ Tendsto ν atTop (𝓝 (poissonMeasure s).toProbabilityMeasure) := by
+  have H := PrimeFactorWindows.Normalized.for_any_b hs hb hbθ hh
+  refine ⟨H.valid,H.ratio,H.below,H.cap,?_⟩
+  intro μ hμ
+  have S := (H.sampling μ hμ).2.2.2.2
+  exact ⟨S.poisson_positive,S.tail_vanishes,S.tv_lower,S.not_weak⟩
+
+/-- Theorem 4. Both means vanish, with persistent relative error. -/
+theorem relative_error {r : ℝ} (hr : 1 < r) (hr3 : r < 3) :
+    Tendsto (fun u => (sample r u).card) atTop atTop ∧
+    Tendsto (fun u : ℕ => upper r u / Real.sqrt u) atTop atTop ∧
+    (∀ t ε : ℝ, 0 < ε → ∀ᶠ u in atTop, ∀ p ∈ sample r u,
+      p.Prime ∧ t < p ∧ t < (mersenne p : ℝ) ∧
+      1 < Real.sqrt u ∧ Real.sqrt u < upper r u ∧ 2 * p < upper r u ∧
+      upper r u < Real.sqrt (mersenne p) ∧ t < upper r u / Real.sqrt u ∧
+      Real.log (upper r u) ≤ 2 * Real.log p ∧ Real.log (upper r u) < ε * p ∧
+      0 < mean p (Real.sqrt u) (upper r u) ∧ mean p (Real.sqrt u) (upper r u) < ε) ∧
+    Tendsto (predicted r) atTop atTop ∧ Tendsto (predictedMean r) atTop (𝓝 0) ∧
+    Tendsto (actualMean r) atTop (𝓝 0) ∧ 0 < bound r ∧
+    (bound r : EReal) ≤ limsup (fun u => (relativeError r u : EReal)) atTop := by
+  obtain ⟨hg,hratio,hw,hp,hm,ha,hb,hl,_⟩ := PrimeFactorWindows.Jump.theorem_four hr hr3
+  exact ⟨hg,hratio,hw,hp,hm,ha,hb,hl⟩
+
+/-- The numerical consequence for r = 2 in the abstract. -/
+theorem dyadic_relative_error : ∃ᶠ u in atTop, 0.397 < relativeError 2 u := by
+  apply PrimeFactorWindows.Jump.relative_error_frequently one_lt_two (by norm_num)
+  rw [PrimeFactorWindows.Jump.dyadic_bound, Real.log_div (by norm_num) (by norm_num)]
+  have l := Real.log_two_gt_d9
+  have u := Real.log_two_lt_d9
+  have t := Real.log_three_gt_d9
+  exact (lt_div_iff₀ (by linarith)).mpr (by linarith)
+
+/-- The lower bound in Theorem 4 tends to one as r decreases to one. -/
+theorem bound_limit : Tendsto bound (𝓝[>] 1) (𝓝 1) := by
+  exact PrimeFactorWindows.Jump.bound_tends_one
 
 end Gillies
